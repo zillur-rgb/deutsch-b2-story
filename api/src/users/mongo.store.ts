@@ -19,6 +19,8 @@ const userSchema = new Schema<UserDoc>(
     lockedUntil: { type: Date, default: null },
     episodes: { type: Schema.Types.Mixed, default: {} },
     words: { type: Schema.Types.Mixed, default: {} },
+    xp: { type: Number, default: 0 },
+    days: { type: [String], default: [] },
   },
   { timestamps: true, minimize: false },
 );
@@ -39,6 +41,8 @@ const toUser = (doc: UserDoc): User => ({
   lockedUntil: doc.lockedUntil,
   episodes: doc.episodes ?? {},
   words: doc.words ?? {},
+  xp: doc.xp ?? 0,
+  days: doc.days ?? [],
 });
 
 @Injectable()
@@ -105,8 +109,11 @@ export class MongoUsersStore extends UsersStore {
       .lean<UserDoc>();
     return doc ? toUser(doc) : null;
   }
-  async saveEpisode(id: string, episodeId: string, result: EpisodeResult) {
-    await this.users.updateOne({ _id: id }, { $set: { [`episodes.${episodeId}`]: result } });
+  async saveEpisode(id: string, episodeId: string, result: EpisodeResult, xp: number, day: string) {
+    await this.users.updateOne(
+      { _id: id },
+      { $set: { [`episodes.${episodeId}`]: result }, $inc: { xp }, $addToSet: { days: day } },
+    );
   }
   async saveWords(id: string, words: Record<string, WordState>) {
     const set = Object.fromEntries(Object.entries(words).map(([k, v]) => [`words.${k}`, v]));

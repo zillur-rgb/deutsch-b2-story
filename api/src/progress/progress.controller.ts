@@ -7,7 +7,13 @@ import { User, UsersStore } from '../users/users.store.js';
 // Ids become MongoDB field names, so only a safe alphabet is allowed.
 const id = z.string().regex(/^[a-z0-9-]{1,60}$/);
 const episodeSchema = z
-  .object({ episodeId: id, score: z.number().int().min(0), total: z.number().int().min(0).max(200) })
+  .object({
+    episodeId: id,
+    score: z.number().int().min(0),
+    total: z.number().int().min(0).max(200),
+    xp: z.number().int().min(0).max(1000).default(0),
+    day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  })
   .refine((r) => r.score <= r.total);
 const wordsSchema = z.object({
   words: z
@@ -22,14 +28,15 @@ export class ProgressController {
 
   @Get()
   get(@CurrentUser() user: User) {
-    return { episodes: user.episodes, words: user.words };
+    return { episodes: user.episodes, words: user.words, xp: user.xp, days: user.days.slice(-400) };
   }
 
   @Put('episodes')
   @HttpCode(204)
   async saveEpisode(@CurrentUser() user: User, @Body(new ZodPipe(episodeSchema)) body: z.infer<typeof episodeSchema>) {
-    const { episodeId, score, total } = body;
-    await this.store.saveEpisode(user.id, episodeId, { score, total, at: new Date().toISOString() });
+    const { episodeId, score, total, xp } = body;
+    const day = body.day ?? new Date().toISOString().slice(0, 10);
+    await this.store.saveEpisode(user.id, episodeId, { score, total, at: new Date().toISOString() }, xp, day);
   }
 
   @Put('words')

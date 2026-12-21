@@ -28,6 +28,8 @@ export class MemoryUsersStore extends UsersStore {
       lockedUntil: null,
       episodes: {},
       words: {},
+      xp: 0,
+      days: [],
     };
     this.users.set(user.id, user);
     return structuredClone(user);
@@ -50,9 +52,12 @@ export class MemoryUsersStore extends UsersStore {
     user.tokenVersion += 1;
     return structuredClone(user);
   }
-  async saveEpisode(id: string, episodeId: string, result: EpisodeResult) {
+  async saveEpisode(id: string, episodeId: string, result: EpisodeResult, xp: number, day: string) {
     const user = this.users.get(id);
-    if (user) user.episodes[episodeId] = result;
+    if (!user) return;
+    user.episodes[episodeId] = result;
+    user.xp += xp;
+    if (!user.days.includes(day)) user.days.push(day);
   }
   async saveWords(id: string, words: Record<string, WordState>) {
     const user = this.users.get(id);

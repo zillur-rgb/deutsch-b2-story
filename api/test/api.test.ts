@@ -3,6 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AudioStore, MemoryAudioStore } from '../src/audio/audio.store.js';
 import { AppModule } from '../src/app.module.js';
 import { setupApp } from '../src/setup-app.js';
 import { MemoryUsersStore } from '../src/users/memory.store.js';
@@ -14,7 +15,10 @@ const http = () => app.getHttpServer();
 beforeAll(async () => {
   process.env.SETUP_CODE = 'test-setup-code';
   const module = await Test.createTestingModule({
-    imports: [AppModule.register({ provide: UsersStore, useClass: MemoryUsersStore })],
+    imports: [AppModule.register([
+        { provide: UsersStore, useClass: MemoryUsersStore },
+        { provide: AudioStore, useClass: MemoryAudioStore },
+      ])],
   }).compile();
   app = module.createNestApplication();
   setupApp(app);
@@ -52,12 +56,15 @@ describe('accounts', () => {
     await anna.get('/api/progress').expect(200);
     await anna.get('/api/admin/users').expect(403);
 
-    await anna.put('/api/progress/episodes').send({ episodeId: 'l1-e1', score: 4, total: 5 }).expect(204);
+    await anna.put('/api/progress/episodes').send({ episodeId: 'l1-e1', score: 4, total: 5, xp: 60, day: '2026-12-21' }).expect(204);
+    await anna.put('/api/progress/episodes').send({ episodeId: 'l1-e2', score: 1, total: 1, xp: 30, day: '2026-12-21' }).expect(204);
     await anna.put('/api/progress/episodes').send({ episodeId: 'a.b', score: 1, total: 1 }).expect(400);
     await anna.put('/api/progress/words').send({ words: { beruf: { box: 1, due: new Date().toISOString() } } }).expect(204);
     const progress = await anna.get('/api/progress').expect(200);
     expect(progress.body.episodes['l1-e1'].score).toBe(4);
     expect(progress.body.words.beruf.box).toBe(1);
+    expect(progress.body.xp).toBe(90);
+    expect(progress.body.days).toEqual(['2026-12-21']);
 
     // A PIN reset by the admin ends the old session.
     await boss.post(`/api/admin/users/${annaId}/pin`).send({ pin: '902173' }).expect(204);
@@ -77,5 +84,46 @@ describe('accounts', () => {
     await request(http()).post('/api/auth/login').send({ username: 'ghost', pin: '482915' }).expect(401);
     await request(http()).get('/api/progress').expect(401);
     await request(http()).get('/api/auth/me').set('Cookie', 'sid=garbage').expect(401);
+  });
+});
+
+describe('audio', () => {
+  it('needs a session and a known voice, and says when natural voices are off', async () => {
+    delete process.env.GEMINI_API_KEY;
+    expect((await request(http()).get('/api/audio/status').expect(200)).body).toEqual({ natural: false });
+    await request(http()).get('/api/audio?v=Kore&t=Hallo').expect(401);
+    const me = request.agent(http());
+    await me.post('/api/auth/login').send({ username: 'zillur', pin: '482915' }).expect(200);
+    await me.get('/api/audio?v=Robot&t=Hallo').expect(400);
+    await me.get('/api/audio?v=Kore&t=Hallo').expect(503);
+  });
+
+  it('generates a clip once and serves it from the cache', async () => {
+    process.env.GEMINI_API_KEY = 'test-key';
+    const pcm = Buffer.alloc(4800);
+    let calls = 0;
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (_url: string, init: RequestInit) => {
+      calls++;
+      expect(JSON.parse(String(init.body)).contents[0].parts[0].text).toBe('Guten Morgen!');
+      return new Response(
+        JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: pcm.toString('base64') } }] } }] }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    }) as typeof fetch;
+    try {
+      const me = request.agent(http());
+      await me.post('/api/auth/login').send({ username: 'zillur', pin: '482915' }).expect(200);
+      for (let i = 0; i < 2; i++) {
+        const res = await me.get('/api/audio').query({ v: 'Achird', t: 'Guten Morgen!' }).buffer(true).expect(200);
+        expect(res.headers['content-type']).toContain('audio/wav');
+        expect(res.body.subarray(0, 4).toString()).toBe('RIFF');
+        expect(res.body.length).toBe(44 + 4800);
+      }
+      expect(calls).toBe(1);
+    } finally {
+      globalThis.fetch = realFetch;
+      delete process.env.GEMINI_API_KEY;
+    }
   });
 });

@@ -1,6 +1,8 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
+import { MongoAudioStore } from './audio/audio.mongo.js';
+import { AudioStore } from './audio/audio.store.js';
 import { AppModule } from './app.module.js';
 import { setupApp } from './setup-app.js';
 import { MongoUsersStore } from './users/mongo.store.js';
@@ -16,7 +18,13 @@ async function bootstrap() {
     retryAttempts: 2,
   });
   const app = await NestFactory.create(
-    AppModule.register({ provide: UsersStore, useClass: MongoUsersStore }, [database]),
+    AppModule.register(
+      [
+        { provide: UsersStore, useClass: MongoUsersStore },
+        { provide: AudioStore, useClass: MongoAudioStore },
+      ],
+      [database],
+    ),
   );
   setupApp(app);
   await app.listen(process.env.PORT ?? 4000);

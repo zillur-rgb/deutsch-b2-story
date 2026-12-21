@@ -21,6 +21,10 @@ export interface User {
   lockedUntil: Date | null;
   episodes: Record<string, EpisodeResult>;
   words: Record<string, WordState>;
+  /** Experience points from finished episodes. */
+  xp: number;
+  /** Days (YYYY-MM-DD, learner's time zone) with a finished episode. */
+  days: string[];
 }
 
 export type NewUser = Pick<User, 'username' | 'pinHash' | 'role' | 'mustChangePin'>;
@@ -39,7 +43,8 @@ export abstract class UsersStore {
   abstract setLock(id: string, lockedUntil: Date | null, failedAttempts: number): Promise<void>;
   /** Stores a new PIN, clears any lock and signs out older sessions. */
   abstract setPin(id: string, pinHash: string, mustChangePin: boolean): Promise<User | null>;
-  abstract saveEpisode(id: string, episodeId: string, result: EpisodeResult): Promise<void>;
+  /** Stores the latest result, adds the XP and marks the day as active. */
+  abstract saveEpisode(id: string, episodeId: string, result: EpisodeResult, xp: number, day: string): Promise<void>;
   abstract saveWords(id: string, words: Record<string, WordState>): Promise<void>;
   /** Returns the session signing secret, creating it on first use. */
   abstract sessionSecret(candidate: string): Promise<string>;

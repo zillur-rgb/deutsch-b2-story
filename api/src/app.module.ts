@@ -1,4 +1,6 @@
 import { DynamicModule, Module, Provider, Type } from '@nestjs/common';
+import { AudioController } from './audio/audio.controller.js';
+import { TtsService } from './audio/tts.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
 import { AdminGuard, OwnPinGuard, SessionGuard } from './auth/guards.js';
@@ -9,12 +11,12 @@ import { AdminController } from './users/admin.controller.js';
 
 @Module({})
 export class AppModule {
-  static register(store: Provider, imports: (Type | DynamicModule)[] = []): DynamicModule {
+  static register(stores: Provider[], imports: (Type | DynamicModule)[] = []): DynamicModule {
     return {
       module: AppModule,
       imports,
-      controllers: [AuthController, AdminController, ProgressController, HealthController],
-      providers: [store, AuthService, SessionService, SessionGuard, OwnPinGuard, AdminGuard],
+      controllers: [AuthController, AudioController, AdminController, ProgressController, HealthController],
+      providers: [...stores, TtsService, AuthService, SessionService, SessionGuard, OwnPinGuard, AdminGuard],
     };
   }
 }
