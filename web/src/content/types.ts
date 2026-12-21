@@ -28,7 +28,7 @@ export interface Word {
   example: string;
 }
 
-export type SceneId = 'fair' | 'kita' | 'office' | 'classroom' | 'cafe' | 'home';
+export type SceneId = 'fair' | 'kita' | 'office' | 'classroom' | 'cafe' | 'home' | 'salon' | 'agency';
 
 /** A line the learner says in a role play. `extra` adds wrong word tiles. */
 export interface Turn extends Line {
@@ -48,8 +48,8 @@ export type Step =
   | { kind: 'rule'; title: Text3; text: Text3; examples: Sentence[] }
   /** Multiple choice. With `audio`, the question is played first. */
   | { kind: 'choice'; question: string; options: string[]; answer: number; why: Text3; audio?: boolean }
-  /** Hear a sentence and pick what was said. */
-  | { kind: 'listen'; line: Line; options: string[]; answer: number; why?: Text3 }
+  /** Hear a sentence and pick what was said, or answer `question` about it. */
+  | { kind: 'listen'; line: Line; options: string[]; answer: number; why?: Text3; question?: Text3 }
   /** Put word tiles in order. With `listen`, the sentence is heard, not read. */
   | { kind: 'build'; prompt?: Text3; answer: string[]; extra?: string[]; listen?: { who?: string } }
   | { kind: 'match'; prompt: Text3; pairs: [string, string][] }

@@ -302,7 +302,7 @@ export function ListenStep({ step }: { step: Of<'listen'> }) {
   useAutoPlay(step.line.de, step.line.who);
   return (
     <div className="stack">
-      <h2>{tr(ui.whatHeard)}</h2>
+      <h2>{step.question ? tr(step.question) : tr(ui.whatHeard)}</h2>
       <div className="listen-box">
         <PlayButton text={step.line.de} who={step.line.who} big />
         <PlayButton text={step.line.de} who={step.line.who} slow />

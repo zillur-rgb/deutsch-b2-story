@@ -15,6 +15,8 @@ const LOOKS: Record<string, Look> = {
   Lena: { bg: '#f8dccf', skin: '#f3cba8', hair: '#e2b04a', shirt: '#e0674f', style: 'pony' },
   'Frau Weber': { bg: '#e3dcf3', skin: '#ecc3a3', hair: '#a9a4a0', shirt: '#6b4fa0', style: 'bob', glasses: true },
   Karim: { bg: '#fbe9b7', skin: '#8b5631', hair: '#16110e', shirt: '#e8a521', style: 'curly' },
+  Nora: { bg: '#fde2ea', skin: '#e9b48e', hair: '#7a2e3b', shirt: '#2b2b2b', style: 'bob' },
+  'Frau Klein': { bg: '#dff0e6', skin: '#c98b62', hair: '#3a2418', shirt: '#2f8a75', style: 'pony', glasses: true },
   'Herr Brandt': { bg: '#d6e4f5', skin: '#efc6a4', hair: '#6d4c35', shirt: '#2d5d9a', style: 'short', glasses: true },
 };
 
@@ -90,6 +92,42 @@ export function Scene({ id }: { id: SceneId }) {
 }
 
 const SCENES: Record<SceneId, React.ReactNode> = {
+  salon: (
+    <>
+      <rect width="360" height="200" fill="#fbeef2" />
+      <rect y="160" width="360" height="40" fill="#d8c3b4" />
+      {[40, 150, 260].map((x) => (
+        <g key={x}>
+          <ellipse cx={x + 30} cy="70" rx="30" ry="40" fill="#e8f2f7" stroke="#c9a96e" strokeWidth="5" />
+          <rect x={x} y="118" width="60" height="8" rx="3" fill="#c9a96e" />
+        </g>
+      ))}
+      <path d="M308 128 l10 -22 M318 128 l-10 -22" stroke="#555" strokeWidth="3" />
+      <circle cx="306" cy="132" r="4" fill="none" stroke="#555" strokeWidth="2" />
+      <circle cx="320" cy="132" r="4" fill="none" stroke="#555" strokeWidth="2" />
+      <Person look={Z} x={120} y={100} scale={1.15} />
+      <Person look={LOOKS.Nora} x={170} y={92} scale={1.25} />
+    </>
+  ),
+  agency: (
+    <>
+      <rect width="360" height="200" fill="#e7eef6" />
+      <rect x="20" y="20" width="110" height="60" rx="6" fill="#ffffff" stroke="#b9c8d8" strokeWidth="3" />
+      <text x="75" y="48" textAnchor="middle" fontSize="15" fill="#2d5d9a" fontFamily="system-ui" fontWeight="700">
+        BIZ
+      </text>
+      <text x="75" y="66" textAnchor="middle" fontSize="9" fill="#5f6d68" fontFamily="system-ui">
+        Berufsberatung
+      </text>
+      <rect x="250" y="30" width="80" height="70" rx="4" fill="#cfe0ec" />
+      <path d="M260 45 h60 M260 60 h45 M260 75 h55" stroke="#9ab3c8" strokeWidth="4" />
+      <rect y="160" width="360" height="40" fill="#a8b6c4" />
+      <rect x="110" y="128" width="150" height="10" rx="3" fill="#7a5c3e" />
+      <rect x="170" y="116" width="34" height="12" rx="2" fill="#fff" />
+      <Person look={Z} x={70} y={92} scale={1.15} />
+      <Person look={LOOKS['Frau Weber']} x={225} y={92} scale={1.15} />
+    </>
+  ),
   fair: (
     <>
       <rect width="360" height="200" fill="#dff0ea" />
