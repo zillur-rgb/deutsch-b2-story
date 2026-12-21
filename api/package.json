@@ -6,7 +6,8 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "dev:memory": "tsc -p tsconfig.json && node dist/main.memory.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
