@@ -75,6 +75,7 @@ header.top { max-width: 640px; margin: 0 auto; padding: 12px 16px 0; display: fl
 @media (prefers-color-scheme: dark) { .hero-text small { color: #d6e98a; } }
 .hero-text h2 { font-size: 1.6rem; margin: 2px 0 4px; color: #fff; }
 .hero-text p { color: #dbe9e3; }
+.bar-track.light { background: rgba(255, 255, 255, .25); margin-top: 10px; height: 8px; }
 .hero .button.primary { background: #d6e98a; color: #1f4a3d; margin-top: 10px; }
 .section { margin-top: 22px; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -210,6 +211,16 @@ button.play.playing { box-shadow: 0 0 0 5px color-mix(in srgb, var(--green-2) 30
 .rule { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
 .example { border-left: 4px solid var(--warm); padding-left: 12px; margin: 12px 0; }
 .example p[lang='de'] { display: flex; gap: 8px; align-items: center; }
+
+/* Sentences to learn by heart */
+.memo { background: var(--card); border: 2px solid var(--green-2); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.memo .switch { font-size: .9rem; gap: 8px; }
+.memo-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.memo-list li { border-left: 4px solid var(--lime); padding-left: 12px; }
+.memo-label { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--green-2); }
+.memo-list p[lang='de'] { font-size: 1.1rem; font-weight: 600; margin: 2px 0; }
+.resume { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--sky); border-radius: 14px; padding: 8px 12px; font-size: .9rem; animation: slide-up .3s ease; }
+.resume button { min-height: 34px; padding: 2px 12px; font-size: .85rem; border: 1.5px solid var(--line); }
 
 /* Answers */
 .question { font-size: 1.35rem; }

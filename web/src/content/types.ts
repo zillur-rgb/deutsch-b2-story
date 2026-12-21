@@ -44,7 +44,7 @@ export type Step =
   /** Flash cards with new words. */
   | { kind: 'words'; ids: string[] }
   /** A short learning strategy. */
-  | { kind: 'tip'; title: Text3; text: Text3 }
+  | { kind: 'tip'; title: Text3; text: Text3; memorize?: (Line & { label: Text3 })[] }
   | { kind: 'rule'; title: Text3; text: Text3; examples: Sentence[] }
   /** Multiple choice. With `audio`, the question is played first. */
   | { kind: 'choice'; question: string; options: string[]; answer: number; why: Text3; audio?: boolean }

@@ -120,6 +120,12 @@ export const ui = {
   showText: t('Show text', 'লেখা দেখুন', 'Text zeigen'),
   translation: t('Translation', 'অনুবাদ', 'Übersetzung'),
   cardsSeen: t('cards', 'কার্ড', 'Karten'),
+  mySentences: t('Your sentences to learn by heart', 'মুখস্থ করার জন্য আপনার বাক্য', 'Ihre Sätze zum Auswendiglernen'),
+  quizMe: t('Test me: hide the German', 'নিজেকে যাচাই: জার্মান লুকান', 'Abfragen: Deutsch verdecken'),
+  tapReveal: t('Say it first, then tap to check.', 'আগে নিজে বলুন, তারপর চাপ দিয়ে মিলিয়ে নিন।', 'Erst selbst sagen, dann antippen und prüfen.'),
+  resumed: t('Welcome back! You continue at step', 'আবার স্বাগতম! আপনি এই ধাপ থেকে চালিয়ে যাচ্ছেন:', 'Willkommen zurück! Weiter ab Schritt'),
+  restart: t('Start over', 'শুরু থেকে করুন', 'Von vorn'),
+  continueAt: t('Continue from step', 'এই ধাপ থেকে চালিয়ে যান:', 'Weiter ab Schritt'),
   loading: t('Loading …', 'লোড হচ্ছে …', 'Lädt …'),
 } satisfies Record<string, Text3>;
 

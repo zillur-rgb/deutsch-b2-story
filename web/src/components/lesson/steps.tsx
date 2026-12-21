@@ -121,12 +121,67 @@ export function WordsStep({ step }: { step: Of<'words'> }) {
 }
 
 export function TipStep({ step }: { step: Of<'tip'> }) {
-  const { tr } = useApp();
+  const { lang, tr } = useApp();
+  const [quiz, setQuiz] = useState(false);
+  const [shown, setShown] = useState<number[]>([]);
   return (
-    <div className="tip">
-      <small>💡 {tr(ui.tip)}</small>
-      <h2>{tr(step.title)}</h2>
-      <p>{tr(step.text)}</p>
+    <div className="stack">
+      <div className="tip">
+        <small>💡 {tr(ui.tip)}</small>
+        <h2>{tr(step.title)}</h2>
+        <p>{tr(step.text)}</p>
+      </div>
+      {step.memorize && (
+        <div className="memo">
+          <h2>⭐ {tr(ui.mySentences)}</h2>
+          <div className="row">
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => void sayAll(step.memorize!.map((l) => ({ text: l.de, who: l.who })))}
+            >
+              ▶ {tr(ui.listenAll)}
+            </button>
+            <label className="switch">
+              <span>{tr(ui.quizMe)}</span>
+              <input
+                type="checkbox"
+                checked={quiz}
+                onChange={(e) => {
+                  setQuiz(e.target.checked);
+                  setShown([]);
+                }}
+              />
+            </label>
+          </div>
+          {quiz && <p className="muted">{tr(ui.tapReveal)}</p>}
+          <ol className="memo-list">
+            {step.memorize.map((line, i) => {
+              const hidden = quiz && !shown.includes(i);
+              return (
+                <li key={line.de}>
+                  <span className="memo-label">
+                    {i + 1}. {tr(line.label)}
+                  </span>
+                  {lang !== 'de' && quiz && <p className="hint">“{line[lang]}”</p>}
+                  <p
+                    lang="de"
+                    className={hidden ? 'hidden-text' : ''}
+                    onClick={() => hidden && setShown([...shown, i])}
+                  >
+                    {line.de}
+                  </p>
+                  <div className="bubble-tools">
+                    <PlayButton text={line.de} who={line.who} />
+                    <PlayButton text={line.de} who={line.who} slow />
+                  </div>
+                  {lang !== 'de' && !quiz && <p className="muted">{line[lang]}</p>}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
     </div>
   );
 }
