@@ -1,0 +1,68 @@
+import type { Lang, Text3 } from '@/content/types';
+
+export const LANGS: { id: Lang; label: string }[] = [
+  { id: 'bn', label: 'বাংলা' },
+  { id: 'en', label: 'English' },
+  { id: 'de', label: 'Deutsch' },
+];
+
+const t = (en: string, bn: string, de: string): Text3 => ({ en, bn, de });
+
+export const ui = {
+  home: t('Story', 'গল্প', 'Geschichte'),
+  words: t('Words', 'শব্দ', 'Wörter'),
+  admin: t('Users', 'ব্যবহারকারী', 'Konten'),
+  logout: t('Sign out', 'সাইন আউট', 'Abmelden'),
+  login: t('Sign in', 'সাইন ইন', 'Anmelden'),
+  username: t('Username', 'ইউজারনেম', 'Benutzername'),
+  pin: t('PIN (6 digits)', 'PIN (৬ সংখ্যা)', 'PIN (6 Ziffern)'),
+  currentPin: t('Current PIN', 'বর্তমান PIN', 'Aktuelle PIN'),
+  newPin: t('New PIN', 'নতুন PIN', 'Neue PIN'),
+  changePin: t('Change PIN', 'PIN বদলান', 'PIN ändern'),
+  mustChange: t('Choose your own PIN before you start.', 'শুরু করার আগে নিজের PIN দিন।', 'Wählen Sie zuerst Ihre eigene PIN.'),
+  setupTitle: t('Create the first account', 'প্রথম অ্যাকাউন্ট তৈরি করুন', 'Erstes Konto anlegen'),
+  setupCode: t('Setup code', 'সেটআপ কোড', 'Einrichtungscode'),
+  create: t('Create', 'তৈরি করুন', 'Anlegen'),
+  delete: t('Delete', 'মুছুন', 'Löschen'),
+  reset: t('Set temporary PIN', 'অস্থায়ী PIN দিন', 'Neue Start-PIN'),
+  tempPin: t('Temporary PIN', 'অস্থায়ী PIN', 'Start-PIN'),
+  confirmDelete: t('Delete this account and its progress?', 'এই অ্যাকাউন্ট ও অগ্রগতি মুছবেন?', 'Konto und Fortschritt löschen?'),
+  locked: t('locked', 'লক করা', 'gesperrt'),
+  lesson: t('Lesson', 'লেসন', 'Lektion'),
+  soon: t('Coming soon', 'শীঘ্রই আসছে', 'Folgt bald'),
+  start: t('Start', 'শুরু', 'Start'),
+  again: t('Again', 'আবার', 'Noch einmal'),
+  next: t('Next', 'পরের ধাপ', 'Weiter'),
+  back: t('Back', 'আগের ধাপ', 'Zurück'),
+  check: t('Check', 'যাচাই করুন', 'Prüfen'),
+  clear: t('Clear', 'মুছে ফেলুন', 'Leeren'),
+  right: t('Correct!', 'সঠিক!', 'Richtig!'),
+  wrong: t('Not quite.', 'ঠিক হয়নি।', 'Nicht ganz.'),
+  solution: t('Answer', 'উত্তর', 'Lösung'),
+  listen: t('Listen', 'শুনুন', 'Anhören'),
+  listenAll: t('Play all', 'সব শুনুন', 'Alles anhören'),
+  showTranslation: t('Show translation', 'অনুবাদ দেখুন', 'Übersetzung zeigen'),
+  noAudio: t('This device has no German voice.', 'এই ডিভাইসে জার্মান ভয়েস নেই।', 'Dieses Gerät hat keine deutsche Stimme.'),
+  model: t('Show an example answer', 'নমুনা উত্তর দেখুন', 'Musterlösung zeigen'),
+  yourText: t('Write in German …', 'জার্মানে লিখুন …', 'Auf Deutsch schreiben …'),
+  done: t('Episode finished', 'পর্ব শেষ', 'Folge geschafft'),
+  score: t('Score', 'স্কোর', 'Punkte'),
+  saveFailed: t('Progress was not saved.', 'অগ্রগতি সেভ হয়নি।', 'Fortschritt nicht gespeichert.'),
+  retry: t('Try again', 'আবার চেষ্টা', 'Erneut versuchen'),
+  due: t('to review today', 'আজ রিভিশনের জন্য', 'heute zu wiederholen'),
+  nothingDue: t('Nothing to review today. Come back tomorrow.', 'আজ রিভিশনের কিছু নেই। কাল আবার আসুন।', 'Heute ist nichts fällig. Bis morgen.'),
+  flip: t('Show meaning', 'অর্থ দেখুন', 'Bedeutung zeigen'),
+  knew: t('I knew it', 'পারি', 'Gewusst'),
+  notYet: t('Not yet', 'এখনও না', 'Noch nicht'),
+  loading: t('Loading …', 'লোড হচ্ছে …', 'Lädt …'),
+} satisfies Record<string, Text3>;
+
+export const errors: Record<string, Text3> = {
+  wrong_login: t('Wrong username or PIN.', 'ইউজারনেম বা PIN ভুল।', 'Benutzername oder PIN ist falsch.'),
+  locked: t('Too many tries. Wait 15 minutes.', 'অনেকবার ভুল হয়েছে। ১৫ মিনিট অপেক্ষা করুন।', 'Zu viele Versuche. Warten Sie 15 Minuten.'),
+  invalid_input: t('Check your entry. Usernames: 3–30 letters or numbers. PINs: 6 digits, not too simple.', 'ইনপুট দেখুন। ইউজারনেম ৩–৩০ অক্ষর/সংখ্যা। PIN ৬ সংখ্যার, খুব সহজ নয়।', 'Bitte prüfen: Name 3–30 Zeichen, PIN 6 Ziffern und nicht zu einfach.'),
+  wrong_setup_code: t('Wrong setup code.', 'সেটআপ কোড ভুল।', 'Falscher Einrichtungscode.'),
+  username_taken: t('This username is taken.', 'এই ইউজারনেম আগেই আছে।', 'Der Name ist vergeben.'),
+  offline: t('No connection.', 'সংযোগ নেই।', 'Keine Verbindung.'),
+  server_error: t('The server has a problem. Try again later.', 'সার্ভারে সমস্যা। পরে চেষ্টা করুন।', 'Serverfehler. Bitte später erneut versuchen.'),
+};
