@@ -23,7 +23,10 @@ export function EpisodePlayer({ episode, nextId }: { episode: Episode; nextId?: 
   const step = episode.steps[index];
 
   useEffect(() => stopSpeaking, [index]);
-  useEffect(() => window.scrollTo(0, 0), [index]);
+  // Braces matter: newer browsers return a promise from scrollTo, which is not a cleanup function.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [index]);
 
   async function store() {
     try {
