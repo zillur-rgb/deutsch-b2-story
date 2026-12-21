@@ -1,78 +1,64 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useState } from 'react';
 import { useApp } from '@/components/AppContext';
-import { Play } from '@/components/Steps';
+import { PlayButton } from '@/components/lesson/kit';
 import { words } from '@/content/words';
-import { api } from '@/lib/api';
 import { ui } from '@/lib/i18n';
-import { isDue, review, type WordState } from '@/lib/review';
+import { useProgress } from '@/lib/progress';
+import { isDue } from '@/lib/review';
 
-export default function WordTrainer() {
-  const { lang, tr, errorText } = useApp();
-  const [queue, setQueue] = useState<string[] | null>(null);
-  const [states, setStates] = useState<Record<string, WordState>>({});
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    api<{ words: Record<string, WordState> }>('/progress')
-      .then((p) => {
-        setStates(p.words);
-        setQueue(words.filter((w) => isDue(p.words[w.id])).map((w) => w.id));
-      })
-      .catch((e) => setError(errorText(e)));
-  }, [errorText]);
-
-  async function answer(knew: boolean) {
-    const [id, ...rest] = queue!;
-    const next = review(states[id], knew);
-    setStates({ ...states, [id]: next });
-    setQueue(knew ? rest : [...rest, id]); // unknown words come back in this session
-    setOpen(false);
-    setError('');
-    try {
-      await api('/progress/words', 'PUT', { words: { [id]: next } });
-    } catch {
-      setError(tr(ui.saveFailed));
-    }
-  }
-
-  if (!queue) return <main>{error ? <p className="error">{error}</p> : <p className="muted">{tr(ui.loading)}</p>}</main>;
-
-  const word = words.find((w) => w.id === queue[0]);
-  const full = word?.article ? `${word.article} ${word.de}` : word?.de;
-
+export default function Words() {
+  const { lang, tr } = useApp();
+  const { progress } = useProgress();
+  const [q, setQ] = useState('');
+  const due = progress ? words.filter((w) => isDue(progress.words[w.id])).length : 0;
+  const query = q.trim().toLowerCase();
+  const list = words.filter(
+    (w) => !query || [w.de, w.en, w.bn, w.article ?? ''].some((x) => x.toLowerCase().includes(query)),
+  );
   return (
-    <main>
-      <p className="muted">
-        {queue.length} {tr(ui.due)}
-      </p>
-      {error && <p className="error">{error}</p>}
-      {!word || !full ? (
-        <p className="card">{tr(ui.nothingDue)}</p>
-      ) : (
-        <div className="card flashcard">
-          <p className="big" lang="de">
-            <Play text={full} /> <span className={word.article}>{full}</span>
-          </p>
-          {open ? (
-            <>
-              {lang !== 'de' && <p>{word[lang]}</p>}
-              {word.plural && <p className="muted" lang="de">{word.plural}</p>}
-              <p lang="de">{word.example}</p>
-              <div className="row">
-                <button className="secondary" onClick={() => answer(false)}>
-                  {tr(ui.notYet)}
-                </button>
-                <button onClick={() => answer(true)}>{tr(ui.knew)}</button>
+    <main className="page">
+      <h1>{tr(ui.words)}</h1>
+      <Link href="/words/review" className="game green">
+        <span className="game-icon">🃏</span>
+        <span>
+          <b>{tr(ui.cards)}</b>
+          <small>
+            {due} {tr(ui.due)}
+          </small>
+        </span>
+        <span aria-hidden="true">→</span>
+      </Link>
+      <input type="search" value={q} placeholder={tr(ui.search)} onChange={(e) => setQ(e.target.value)} />
+      <ul className="word-list">
+        {list.map((w) => {
+          const full = w.article ? `${w.article} ${w.de}` : w.de;
+          const box = progress?.words[w.id]?.box ?? 0;
+          return (
+            <li key={w.id}>
+              <div>
+                <p lang="de">
+                  {w.article && <span className={`article ${w.article}`}>{w.article}</span>} <b>{w.de}</b>
+                </p>
+                <p>{lang === 'de' ? w.en : w[lang]}</p>
+                <small className="muted" lang="de">
+                  {w.example}
+                </small>
               </div>
-            </>
-          ) : (
-            <button onClick={() => setOpen(true)}>{tr(ui.flip)}</button>
-          )}
-        </div>
-      )}
+              <div className="word-side">
+                <PlayButton text={full} />
+                <span className="level" aria-label={`${box}/5`}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <i key={n} className={n <= box ? 'on' : ''} />
+                  ))}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </main>
   );
 }

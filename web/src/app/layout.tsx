@@ -2,7 +2,7 @@ import '@fontsource/noto-sans-bengali/400.css';
 import '@fontsource/noto-sans-bengali/700.css';
 import type { Metadata, Viewport } from 'next';
 import { AppProvider } from '@/components/AppContext';
-import { Header } from '@/components/Header';
+import { Header, TabBar } from '@/components/Header';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -11,7 +11,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f6f1e7' },
+    { media: '(prefers-color-scheme: dark)', color: '#11191a' },
+  ],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -20,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AppProvider>
           <Header />
           {children}
+          <TabBar />
         </AppProvider>
       </body>
     </html>

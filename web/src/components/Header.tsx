@@ -2,50 +2,60 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { api } from '@/lib/api';
 import { LANGS, ui } from '@/lib/i18n';
 import { useApp } from './AppContext';
 
+/** Pages that take the whole screen, without the navigation bars. */
+export const isFocusPage = (path: string) =>
+  path.startsWith('/episode/') || (path.startsWith('/practice/') && path !== '/practice/') || path === '/words/review';
+
 export function Header() {
-  const { lang, setLang, tr, me, setMe } = useApp();
+  const { lang, setLang, me } = useApp();
   const pathname = usePathname();
-
-  const links = [
-    { href: '/', label: ui.home },
-    { href: '/words', label: ui.words },
-    ...(me?.role === 'admin' ? [{ href: '/admin', label: ui.admin }] : []),
-    { href: '/pin', label: ui.changePin },
-  ];
-
-  async function logout() {
-    await api('/auth/logout', 'POST').catch(() => undefined);
-    setMe(null);
-  }
-
+  if (isFocusPage(pathname)) return null;
   return (
-    <header>
-      <div className="bar">
-        <strong>Zillurs Deutschweg</strong>
-        <div className="langs" role="group" aria-label="Language">
-          {LANGS.map((l) => (
-            <button key={l.id} aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>
-              {l.label}
-            </button>
-          ))}
-        </div>
-      </div>
-      {me && !me.mustChangePin && (
-        <nav>
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={pathname === l.href ? 'page' : undefined}>
-              {tr(l.label)}
-            </Link>
-          ))}
-          <button className="link" onClick={logout}>
-            {tr(ui.logout)}
+    <header className="top">
+      <Link href="/" className="brand">
+        <span className="logo" aria-hidden="true">
+          Z
+        </span>
+        Deutschweg
+      </Link>
+      <div className="langs" role="group" aria-label="Language">
+        {LANGS.map((l) => (
+          <button key={l.id} type="button" aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>
+            {l.id === 'bn' ? 'বাং' : l.id.toUpperCase()}
           </button>
-        </nav>
-      )}
+        ))}
+      </div>
+      {!me && <span />}
     </header>
+  );
+}
+
+const TABS = [
+  { href: '/', icon: '⌂', label: ui.today },
+  { href: '/lessons', icon: '📖', label: ui.lessons },
+  { href: '/practice', icon: '🎯', label: ui.practice },
+  { href: '/words', icon: 'Aa', label: ui.words },
+  { href: '/me', icon: '☺', label: ui.me },
+];
+
+export function TabBar() {
+  const { tr, me } = useApp();
+  const pathname = usePathname();
+  if (!me || me.mustChangePin || isFocusPage(pathname)) return null;
+  return (
+    <nav className="tabbar" aria-label="Main">
+      {TABS.map((t) => {
+        const active = t.href === '/' ? pathname === '/' : pathname.startsWith(t.href);
+        return (
+          <Link key={t.href} href={t.href} aria-current={active ? 'page' : undefined}>
+            <span aria-hidden="true">{t.icon}</span>
+            {tr(t.label)}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

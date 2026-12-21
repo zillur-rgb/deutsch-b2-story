@@ -1,57 +1,102 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { Avatar, Scene } from '@/components/Art';
 import { useApp } from '@/components/AppContext';
-import { lessons, upcoming } from '@/content';
-import { api } from '@/lib/api';
+import { episodes, lessons } from '@/content';
 import { ui } from '@/lib/i18n';
+import { useProgress } from '@/lib/progress';
+import { isDue } from '@/lib/review';
+import { words } from '@/content/words';
+import { streak, today } from '@/lib/streak';
 
-type Episodes = Record<string, { score: number; total: number }>;
-
-export default function Home() {
-  const { tr, errorText } = useApp();
-  const [done, setDone] = useState<Episodes>({});
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    api<{ episodes: Episodes }>('/progress')
-      .then((p) => setDone(p.episodes))
-      .catch((e) => setError(errorText(e)));
-  }, [errorText]);
+export default function Today() {
+  const { tr, me, errorText } = useApp();
+  const { progress, error } = useProgress();
+  const hour = new Date().getHours();
+  const hello = hour < 11 ? ui.morning : hour < 18 ? ui.day : ui.evening;
+  const done = progress?.episodes ?? {};
+  const current = episodes.find((e) => !done[e.id]);
+  const finished = episodes.filter((e) => done[e.id]).length;
+  const days = progress ? streak(progress.days) : 0;
+  const goal = progress?.days.includes(today()) ?? false;
+  const due = progress ? words.filter((w) => isDue(progress.words[w.id])).length : 0;
+  const lesson = lessons.find((l) => l.episodes.some((e) => e.id === current?.id)) ?? lessons[0];
+  const stepNo = current ? lesson.episodes.indexOf(current) + 1 : 0;
 
   return (
-    <main>
-      {error && <p className="error">{error}</p>}
-      {lessons.map((lesson) => (
-        <section key={lesson.number}>
-          <h1>
-            {tr(ui.lesson)} {lesson.number}: <span lang="de">{lesson.title}</span>
-          </h1>
-          <p className="muted">{tr(lesson.summary)}</p>
-          <ol className="path">
-            {lesson.episodes.map((e) => (
-              <li key={e.id} className={done[e.id] ? 'done' : ''}>
-                <Link className="card" href={`/episode/${e.id}`}>
-                  <b lang="de">{e.title}</b>
-                  <span>{tr(e.summary)}</span>
-                  <small>
-                    {done[e.id] ? `✓ ${done[e.id].score}/${done[e.id].total} · ${tr(ui.again)}` : `${tr(ui.start)} →`}
-                  </small>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
-      <h2>{tr(ui.soon)}</h2>
-      <ul className="soon" lang="de">
-        {upcoming.map((title, i) => (
-          <li key={title}>
-            Lektion {i + 2}: {title}
-          </li>
+    <main className="page">
+      <p className="date">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+      <h1 className="hello">
+        {tr(hello)}, <span className="cap">{me?.username}</span>!
+      </h1>
+      {error ? <p className="error">{errorText(error)}</p> : null}
+
+      <div className="stat-row">
+        <div className="stat">
+          <b>🔥 {days}</b>
+          <small>{tr(ui.streak)}</small>
+        </div>
+        <div className="stat">
+          <b>⚡ {progress?.xp ?? 0}</b>
+          <small>{tr(ui.xp)}</small>
+        </div>
+        <div className="stat">
+          <b>
+            📗 {finished}/{episodes.length}
+          </b>
+          <small>{tr(ui.episodesDone)}</small>
+        </div>
+      </div>
+
+      <p className={`goal ${goal ? 'met' : ''}`}>{goal ? `✅ ${tr(ui.goalDone)}` : `🎯 ${tr(ui.goal)}`}</p>
+
+      {current ? (
+        <Link href={`/episode/${current.id}`} className="hero">
+          <div className="hero-art">
+            <Scene id={current.art ?? 'fair'} />
+          </div>
+          <div className="hero-text">
+            <small>
+              {tr(ui.lesson)} {lesson.number} · {tr(ui.nowPlaying)} {stepNo}/{lesson.episodes.length}
+            </small>
+            <h2 lang="de">{current.title}</h2>
+            <p>{tr(current.summary)}</p>
+            <span className="button primary">{tr(ui.continueStory)} →</span>
+          </div>
+        </Link>
+      ) : (
+        <p className="card">{tr(ui.allDone)}</p>
+      )}
+
+      <h2 className="section">{tr(ui.practice)}</h2>
+      <div className="tiles">
+        <Link href="/words/review" className="tile-card green">
+          <b>{due}</b>
+          <span>{tr(ui.cards)}</span>
+        </Link>
+        <Link href="/practice/listen" className="tile-card cream">
+          <b>🎧</b>
+          <span>{tr(ui.listenTrain)}</span>
+        </Link>
+        <Link href="/practice/blitz" className="tile-card coral">
+          <b>⚡</b>
+          <span>{tr(ui.blitz)}</span>
+        </Link>
+        <Link href="/practice/speak" className="tile-card lilac">
+          <b>🎙️</b>
+          <span>{tr(ui.speakTrain)}</span>
+        </Link>
+      </div>
+
+      <div className="cast">
+        {['Zillur', 'Lena', 'Frau Weber', 'Karim'].map((who) => (
+          <figure key={who}>
+            <Avatar who={who} size={52} />
+            <figcaption>{who}</figcaption>
+          </figure>
         ))}
-      </ul>
+      </div>
     </main>
   );
 }
