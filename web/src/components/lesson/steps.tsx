@@ -604,8 +604,9 @@ export function DictateStep({ step }: { step: Of<'dictate'> }) {
 interface Recognition {
   lang: string;
   interimResults: boolean;
+  continuous: boolean;
   onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
-  onerror: () => void;
+  onerror: (e: { error?: string }) => void;
   onend: () => void;
   start: () => void;
   stop: () => void;
@@ -623,7 +624,11 @@ export function SpeakStep({ step }: { step: Of<'speak'> }) {
   const [heard, setHeard] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [done, setDone] = useState(false);
+  const [live, setLive] = useState('');
+  const [problem, setProblem] = useState<'nothing' | 'denied' | null>(null);
   const rec = useRef<Recognition | null>(null);
+  const text = useRef('');
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const Ctor =
     typeof window === 'undefined'
       ? undefined
@@ -643,20 +648,64 @@ export function SpeakStep({ step }: { step: Of<'speak'> }) {
     } else sfx.no();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heard]);
-  useEffect(() => () => rec.current?.stop(), []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      const r = rec.current;
+      rec.current = null;
+      r?.stop();
+    },
+    [],
+  );
+
+  function finish() {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    rec.current = null;
+    setListening(false);
+    setLive('');
+    const said = text.current.trim();
+    if (said) setHeard(said);
+    else setProblem((p) => p ?? 'nothing');
+  }
+
+  function stop() {
+    const r = rec.current;
+    if (!r) return finish();
+    r.stop();
+    // Some phones never fire "end" after stop(): close it ourselves.
+    timer.current = setTimeout(finish, 1200);
+  }
 
   function listen() {
     if (!Ctor) return;
     const r = new (Ctor as new () => Recognition)();
     r.lang = 'de-DE';
-    r.interimResults = false;
-    r.onresult = (e) => setHeard(e.results[0][0].transcript);
-    r.onerror = () => setListening(false);
-    r.onend = () => setListening(false);
+    r.interimResults = true;
+    r.continuous = true;
+    text.current = '';
+    r.onresult = (e) => {
+      text.current = Array.from(e.results, (res) => res[0].transcript).join(' ');
+      setLive(text.current);
+    };
+    r.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') setProblem('denied');
+    };
+    r.onend = () => {
+      if (rec.current === r) finish();
+    };
     rec.current = r;
     setHeard(null);
+    setProblem(null);
+    setLive('');
     setListening(true);
-    r.start();
+    // Stop by itself after 12 seconds, in case nobody taps.
+    timer.current = setTimeout(stop, 12000);
+    try {
+      r.start();
+    } catch {
+      finish();
+    }
   }
 
   return (
@@ -679,9 +728,22 @@ export function SpeakStep({ step }: { step: Of<'speak'> }) {
         </div>
       </div>
       {Ctor ? (
-        <button type="button" className={`mic${listening ? ' on' : ''}`} onClick={listen} disabled={listening}>
-          🎤 <span>{listening ? tr(ui.listening) : heard === null ? tr(ui.speakTrain) : tr(ui.tryAgain)}</span>
-        </button>
+        <>
+          <button type="button" className={`mic${listening ? ' on' : ''}`} onClick={listening ? stop : listen}>
+            {listening ? '⏹' : '🎤'}{' '}
+            <span>{listening ? tr(ui.tapWhenDone) : heard === null ? tr(ui.tapToSpeak) : tr(ui.tryAgain)}</span>
+          </button>
+          {listening && (
+            <p className="muted center-text" lang="de" aria-live="polite">
+              {live ? `„${live}“` : tr(ui.listening)}
+            </p>
+          )}
+          {!listening && problem && (
+            <p role="status" className="no-text">
+              {problem === 'denied' ? tr(ui.micDenied) : tr(ui.heardNothing)}
+            </p>
+          )}
+        </>
       ) : (
         <>
           <p className="muted">{tr(ui.noMic)}</p>
