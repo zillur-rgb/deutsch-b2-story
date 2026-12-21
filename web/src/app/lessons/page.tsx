@@ -6,9 +6,10 @@ import { useApp } from '@/components/AppContext';
 import { lessons, upcoming } from '@/content';
 import { ui } from '@/lib/i18n';
 import { useProgress } from '@/lib/progress';
+import { resumePoint } from '@/lib/resume';
 
 export default function Lessons() {
-  const { tr, errorText } = useApp();
+  const { tr, errorText, me } = useApp();
   const { progress, error } = useProgress();
   const done = progress?.episodes ?? {};
   return (
@@ -26,6 +27,7 @@ export default function Lessons() {
             <ol className="trail">
               {lesson.episodes.map((e, i) => {
                 const r = done[e.id];
+                const resume = resumePoint(me?.username, e.id, e.steps.length);
                 const state = r ? 'done' : i === firstOpen ? 'now' : '';
                 return (
                   <li key={e.id} className={state}>
@@ -38,7 +40,11 @@ export default function Lessons() {
                         <b lang="de">{e.title}</b>
                         <p className="muted">{tr(e.summary)}</p>
                         <small className="accent">
-                          {r ? `✓ ${r.score}/${r.total} · ${tr(ui.again)}` : `${tr(ui.start)} →`}
+                          {resume
+                            ? `${tr(ui.continueAt)} ${resume.step}/${resume.of} →`
+                            : r
+                              ? `✓ ${r.score}/${r.total} · ${tr(ui.again)}`
+                              : `${tr(ui.start)} →`}
                         </small>
                       </div>
                     </Link>

@@ -8,6 +8,7 @@ import { ui } from '@/lib/i18n';
 import { useProgress } from '@/lib/progress';
 import { isDue } from '@/lib/review';
 import { words } from '@/content/words';
+import { resumePoint } from '@/lib/resume';
 import { streak, today } from '@/lib/streak';
 
 export default function Today() {
@@ -23,6 +24,7 @@ export default function Today() {
   const due = progress ? words.filter((w) => isDue(progress.words[w.id])).length : 0;
   const lesson = lessons.find((l) => l.episodes.some((e) => e.id === current?.id)) ?? lessons[0];
   const stepNo = current ? lesson.episodes.indexOf(current) + 1 : 0;
+  const resume = current ? resumePoint(me?.username, current.id, current.steps.length) : null;
 
   return (
     <main className="page">
@@ -62,7 +64,14 @@ export default function Today() {
             </small>
             <h2 lang="de">{current.title}</h2>
             <p>{tr(current.summary)}</p>
-            <span className="button primary">{tr(ui.continueStory)} →</span>
+            {resume && (
+              <div className="bar-track light" aria-hidden="true">
+                <div className="bar-fill" style={{ width: `${(resume.step / resume.of) * 100}%` }} />
+              </div>
+            )}
+            <span className="button primary">
+              {resume ? `${tr(ui.continueAt)} ${resume.step}/${resume.of}` : tr(ui.continueStory)} →
+            </span>
           </div>
         </Link>
       ) : (

@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { ui } from '@/lib/i18n';
 import { sfx } from '@/lib/sfx';
 import { stopSpeaking, warm } from '@/lib/speech';
+import { clearResume, loadResume, saveResume } from '@/lib/resume';
 import { streak, today } from '@/lib/streak';
 import { useApp } from '../AppContext';
 import { CtlContext, PlayButton, type Action, type Ctl, type Outcome } from './kit';
@@ -79,7 +80,8 @@ export interface PlayerProps {
 }
 
 export function Player({ title, steps, exitHref, episodeId, nextHref, book }: PlayerProps) {
-  const { tr } = useApp();
+  const { tr, me } = useApp();
+  const user = me?.username;
   const [queue, setQueue] = useState(() => steps.map((_, i) => i));
   const [pos, setPos] = useState(0);
   const [first, setFirst] = useState<Record<number, boolean>>({});
@@ -91,11 +93,43 @@ export function Player({ title, steps, exitHref, episodeId, nextHref, book }: Pl
   const [xp, setXp] = useState(0);
   const [combo, setCombo] = useState(0);
   const [bump, setBump] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const [resumedAt, setResumedAt] = useState<number | null>(null);
   const total = steps.filter((s) => SCORED.includes(s.kind)).length;
   const index = queue[pos];
   const step = steps[index] as Step | undefined;
   const finished = pos >= queue.length;
   const reviewing = pos >= steps.length;
+
+  // Continue where the learner left this episode last time.
+  useEffect(() => {
+    const saved = user && episodeId ? loadResume(user, episodeId, steps.length) : null;
+    if (saved) {
+      setQueue(saved.queue);
+      setPos(saved.pos);
+      setFirst(saved.first);
+      setXp(saved.xp);
+      setCombo(saved.combo);
+      setResumedAt(saved.pos);
+    }
+    setLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!loaded || !user || !episodeId) return;
+    if (pos >= queue.length) clearResume(user, episodeId);
+    else if (pos > 0) saveResume(user, episodeId, { queue, pos, first, xp, combo, steps: steps.length });
+  }, [loaded, user, episodeId, queue, pos, first, xp, combo, steps.length]);
+
+  function restart() {
+    if (user && episodeId) clearResume(user, episodeId);
+    setQueue(steps.map((_, i) => i));
+    setFirst({});
+    setXp(0);
+    setCombo(0);
+    setResumedAt(null);
+    setPos(0);
+  }
 
   useEffect(() => {
     stopSpeaking();
@@ -152,6 +186,8 @@ export function Player({ title, steps, exitHref, episodeId, nextHref, book }: Pl
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  if (!loaded) return <p className="center muted">{tr(ui.loading)}</p>;
+
   if (finished || !step) {
     const score = Object.values(first).filter(Boolean).length;
     return (
@@ -184,6 +220,16 @@ export function Player({ title, steps, exitHref, episodeId, nextHref, book }: Pl
           ⚡ {xp}
         </span>
       </div>
+      {resumedAt !== null && pos === resumedAt && (
+        <div className="resume" role="status">
+          <span>
+            👋 {tr(ui.resumed)} {pos + 1}/{queue.length}
+          </span>
+          <button type="button" className="ghost" onClick={restart}>
+            ↺ {tr(ui.restart)}
+          </button>
+        </div>
+      )}
       {reviewing && <p className="review-banner">🔁 {tr(ui.review)}</p>}
       {combo >= 3 && !verdict && (
         <p className="combo">
