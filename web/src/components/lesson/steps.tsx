@@ -10,7 +10,7 @@ import { say, sayAll, stopSpeaking } from '@/lib/speech';
 import { closeEnough } from '@/lib/streak';
 import { Scene } from '../Art';
 import { useApp } from '../AppContext';
-import { Bubble, PlayButton, Tiles, useAutoPlay, useCtl } from './kit';
+import { Bubble, PlayButton, Tiles, revealAbove, useAutoPlay, useCtl } from './kit';
 
 type Of<K extends Step['kind']> = Extract<Step, { kind: K }>;
 
@@ -46,7 +46,7 @@ export function StoryStep({ step }: { step: Of<'story'> }) {
         },
       });
     } else ctl.setAction(null);
-    end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    revealAbove(end.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown, tr]);
 
@@ -466,7 +466,7 @@ export function RoleplayStep({ step }: { step: Of<'roleplay'> }) {
 
   // Partner lines play by themselves, then the dialogue moves on.
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    revealAbove(end.current);
     if (!turn) {
       const allRight = Object.values(marks).every((m) => m === 'ok');
       ctl.complete({ correct: allRight });

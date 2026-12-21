@@ -85,6 +85,23 @@ function Bars() {
 }
 
 /** Plays a sentence once when the step opens. */
+/**
+ * Scrolls so that everything above `el` is visible: the newest line sits just
+ * above the sticky footer instead of hiding behind it. Runs again after the
+ * bubble's entry animation and after fonts or wrapping change its height.
+ */
+export function revealAbove(el: HTMLElement | null) {
+  if (!el || typeof window === 'undefined') return;
+  const go = () => {
+    const foot = document.querySelector('.lesson-foot');
+    const limit = (foot ? foot.getBoundingClientRect().top : window.innerHeight) - 16;
+    const bottom = el.getBoundingClientRect().top;
+    if (bottom > limit) window.scrollBy({ top: bottom - limit, behavior: 'smooth' });
+  };
+  requestAnimationFrame(go);
+  setTimeout(go, 350);
+}
+
 export function useAutoPlay(text: string | undefined, who?: string, then?: () => void) {
   useEffect(() => {
     if (!text) return;
