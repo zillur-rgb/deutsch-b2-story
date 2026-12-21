@@ -2,6 +2,8 @@ import { episode1, episode2, episode3 } from './lesson1a';
 import { episode4, episode5, episode6 } from './lesson1b';
 import { l2e1, l2e2, l2e3, l2e4 } from './lesson2a';
 import { l2e5, l2e6, l2test } from './lesson2b';
+import { l3e1, l3e2, l3e3, l3e4 } from './lesson3a';
+import { l3e5, l3e6, l3test } from './lesson3b';
 import type { Episode, Lesson } from './types';
 
 export const lessons: Lesson[] = [
@@ -25,10 +27,20 @@ export const lessons: Lesson[] = [
     },
     episodes: [l2e1, l2e2, l2e3, l2e4, l2e5, l2e6, l2test],
   },
+  {
+    number: 3,
+    title: 'Auf Jobsuche',
+    summary: {
+      en: 'Zillur writes his job-wanted ad, registers for a course on the phone, and dreams and plans with his friends.',
+      bn: 'Zillur নিজের চাকরির বিজ্ঞাপন লেখে, ফোনে কোর্সে নিবন্ধন করে, আর বন্ধুদের সাথে স্বপ্ন দেখে ও পরিকল্পনা করে।',
+      de: 'Zillur schreibt sein Stellengesuch, meldet sich telefonisch für einen Kurs an und schmiedet mit Freunden Pläne.',
+    },
+    episodes: [l3e1, l3e2, l3e3, l3e4, l3e5, l3e6, l3test],
+  },
 ];
 
 /** Lessons of the story that are not written yet. */
-export const upcoming = ['Auf Jobsuche', 'Stellenangebote und Bewerbungen', 'Im Gespräch mit Kollegen', 'Kontakte mit Kunden'];
+export const upcoming = ['Stellenangebote und Bewerbungen', 'Im Gespräch mit Kollegen', 'Kontakte mit Kunden'];
 
 export const episodes: Episode[] = lessons.flatMap((l) => l.episodes);
 export const episodeById = new Map(episodes.map((e) => [e.id, e]));
