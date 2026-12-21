@@ -21,8 +21,16 @@ Tests: `npm test` in either folder.
 
 | Project | Root directory | Environment variables |
 |---|---|---|
-| API | `api` | `MONGODB_URI`, `SETUP_CODE` (8 characters or more) |
+| API | `api` | `MONGODB_URI`, `SETUP_CODE` (8 characters or more), optional `GEMINI_API_KEY` |
 | Web | `web` | `API_URL` = address of the API project |
+
+## Natural voices
+
+With `GEMINI_API_KEY` (from Google AI Studio) the API generates speech with Gemini text-to-speech. Each
+character has a voice (Zillur: Achird, Lena: Aoede, Frau Weber: Gacrux, Karim: Puck, narrator: Charon).
+A sentence is generated on first play and cached in MongoDB, so later plays cost nothing. Optional:
+`TTS_MODEL` to pick a model, `TTS_DAILY_LIMIT` (default 2000 new clips per day). Without the key the app
+uses the device's German voice.
 
 In MongoDB Atlas, the network access list must allow Vercel to connect (`0.0.0.0/0` on the free plan).
 
