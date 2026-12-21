@@ -9,6 +9,7 @@ const book = (topic: string, topicBn: string, topicDe: string) => ({
 export const episode1: Episode = {
   id: 'l1-e1',
   title: 'Hallo, ich bin Zillur',
+  art: 'fair',
   summary: {
     en: 'Zillur meets Lena at a job fair and introduces himself.',
     bn: 'চাকরি মেলায় Zillur-এর সাথে Lena-র দেখা হয় এবং সে নিজের পরিচয় দেয়।',
@@ -16,6 +17,15 @@ export const episode1: Episode = {
   },
   book: book('jobs and introducing yourself', 'পেশা ও নিজের পরিচয় বিষয়ক', 'Berufen und Vorstellung'),
   steps: [
+    {
+      kind: 'scene',
+      art: 'fair',
+      text: {
+        en: 'May in Dortmund. Zillur has finished his learning plan: B2 passed, his own test lab running. Today he walks into a big job fair, a little nervous, with his CV in his bag.',
+        bn: 'মে মাস, Dortmund। Zillur তার শেখার পরিকল্পনা শেষ করেছে: B2 পাস, নিজের টেস্ট ল্যাব চালু। আজ সে ব্যাগে CV নিয়ে একটু নার্ভাস হয়ে এক বড় চাকরি মেলায় ঢুকছে।',
+        de: 'Mai in Dortmund. Zillur hat seinen Lernplan geschafft: B2 bestanden, sein Testlabor läuft. Heute geht er etwas nervös mit seinem Lebenslauf auf eine große Jobmesse.',
+      },
+    },
     {
       kind: 'story',
       lines: [
@@ -27,7 +37,22 @@ export const episode1: Episode = {
         { who: 'Lena', de: 'Ich bin Erzieherin in einer Kita. Unsere Computer machen oft Probleme!', en: 'I am a childcare worker at a daycare. Our computers often cause problems!', bn: 'আমি একটি ডে-কেয়ারে শিশু-শিক্ষিকা। আমাদের কম্পিউটারগুলো প্রায়ই ঝামেলা করে!' },
       ],
     },
+    {
+      kind: 'listen',
+      line: { who: 'Lena', de: 'Haben Sie Berufserfahrung?', en: 'Do you have work experience?', bn: 'আপনার কি কাজের অভিজ্ঞতা আছে?' },
+      options: ['Haben Sie Berufserfahrung?', 'Haben Sie einen Beruf?', 'Sind Sie Erzieherin?'],
+      answer: 0,
+    },
     { kind: 'words', ids: ['beruf', 'stelle', 'systemadministrator', 'erzieherin', 'berufserfahrung'] },
+    {
+      kind: 'tip',
+      title: { en: 'Four blocks for introducing yourself', bn: 'নিজের পরিচয়ের চারটি অংশ', de: 'Vier Bausteine für die Vorstellung' },
+      text: {
+        en: 'Name → where you live → your job → your goal. Learn one sentence for each block by heart. Then you can introduce yourself anywhere: at a fair, in an interview, in a course.',
+        bn: 'নাম → কোথায় থাকেন → পেশা → লক্ষ্য। প্রতিটি অংশের জন্য একটি বাক্য মুখস্থ করুন। তাহলে মেলায়, ইন্টারভিউতে বা কোর্সে যেকোনো জায়গায় পরিচয় দিতে পারবেন।',
+        de: 'Name → Wohnort → Beruf → Ziel. Lernen Sie für jeden Baustein einen Satz auswendig. Dann können Sie sich überall vorstellen: auf der Messe, im Gespräch, im Kurs.',
+      },
+    },
     {
       kind: 'rule',
       title: { en: 'Jobs without an article', bn: 'পেশার আগে article বসে না', de: 'Berufe ohne Artikel' },
@@ -57,7 +82,22 @@ export const episode1: Episode = {
     { kind: 'choice', question: 'Lena ___ in einer Kita.', options: ['arbeite', 'arbeitet', 'arbeitest'], answer: 1, why: { en: 'Lena = sie (she), so the ending is -et.', bn: 'Lena = sie (সে), তাই শেষে -et।', de: 'Lena = sie, deshalb die Endung -et.' } },
     { kind: 'choice', question: 'Was ___ du von Beruf?', options: ['bist', 'ist', 'hast'], answer: 0, why: { en: 'du + sein = bist.', bn: 'du + sein = bist।', de: 'du + sein = bist.' } },
     { kind: 'choice', question: 'Welcher Satz ist richtig?', options: ['Ich bin ein Entwickler von Beruf.', 'Ich bin Entwickler.', 'Ich bin der Entwickler von Beruf.'], answer: 1, why: { en: 'A job after "sein" has no article.', bn: '"sein"-এর পরে পেশার আগে article বসে না।', de: 'Der Beruf nach „sein" hat keinen Artikel.' } },
-    { kind: 'build', prompt: { en: 'Build the sentence: "Now I am looking for a job."', bn: 'বাক্যটি সাজান: "এখন আমি একটি চাকরি খুঁজছি।"', de: 'Bauen Sie den Satz.' }, answer: ['Jetzt', 'suche', 'ich', 'eine', 'Stelle.'] },
+    { kind: 'build', prompt: { en: 'Build the sentence: "Now I am looking for a job."', bn: 'বাক্যটি সাজান: "এখন আমি একটি চাকরি খুঁজছি।"', de: 'Bauen Sie den Satz.' }, answer: ['Jetzt', 'suche', 'ich', 'eine', 'Stelle.'], extra: ['einen'] },
+    {
+      kind: 'roleplay',
+      title: { en: 'At the stand of an IT company', bn: 'একটি IT কোম্পানির স্টলে', de: 'Am Stand einer IT-Firma' },
+      turns: [
+        { who: 'Herr Brandt', de: 'Guten Tag! Kann ich Ihnen helfen?', en: 'Hello! Can I help you?', bn: 'শুভ দিন! আমি কি আপনাকে সাহায্য করতে পারি?' },
+        { who: 'Zillur', you: true, de: 'Guten Tag, ich heiße Zillur Rahman.', en: 'Hello, my name is Zillur Rahman.', bn: 'শুভ দিন, আমার নাম Zillur Rahman।', extra: ['bin'] },
+        { who: 'Herr Brandt', de: 'Freut mich. Was machen Sie beruflich?', en: 'Nice to meet you. What do you do for a living?', bn: 'পরিচিত হয়ে ভালো লাগলো। আপনি কী কাজ করেন?' },
+        { who: 'Zillur', you: true, de: 'Ich bin Entwickler von Beruf.', en: 'I am a developer by profession.', bn: 'পেশায় আমি একজন ডেভেলপার।', extra: ['ein', 'als'] },
+        { who: 'Herr Brandt', de: 'Und was suchen Sie?', en: 'And what are you looking for?', bn: 'আর আপনি কী খুঁজছেন?' },
+        { who: 'Zillur', you: true, de: 'Ich suche eine Stelle als Systemadministrator.', en: 'I am looking for a job as a system administrator.', bn: 'আমি সিস্টেম অ্যাডমিনিস্ট্রেটর হিসেবে চাকরি খুঁজছি।', extra: ['einen', 'von'] },
+        { who: 'Herr Brandt', de: 'Sehr gut. Hier ist meine Karte. Schicken Sie uns Ihren Lebenslauf!', en: 'Very good. Here is my card. Send us your CV!', bn: 'খুব ভালো। এই নিন আমার কার্ড। আমাদের আপনার CV পাঠান!' },
+      ],
+    },
+    { kind: 'dictate', line: { who: 'Zillur', de: 'Ich wohne in Dortmund.', en: 'I live in Dortmund.', bn: 'আমি Dortmund-এ থাকি।' } },
+    { kind: 'speak', line: { who: 'Zillur', de: 'Ich bin Entwickler von Beruf.', en: 'I am a developer by profession.', bn: 'পেশায় আমি একজন ডেভেলপার।' } },
     {
       kind: 'rule',
       title: { en: 'Pronunciation: z = [ts]', bn: 'উচ্চারণ: z = [ts]', de: 'Aussprache: z = [ts]' },
@@ -86,6 +126,7 @@ export const episode1: Episode = {
 export const episode2: Episode = {
   id: 'l1-e2',
   title: 'Wer macht was?',
+  art: 'office',
   summary: {
     en: 'At the fair, Zillur looks at sectors and employers who need IT help.',
     bn: 'মেলায় Zillur দেখে কোন কোন খাত ও নিয়োগকর্তার IT সাহায্য দরকার।',
@@ -93,6 +134,16 @@ export const episode2: Episode = {
   },
   book: book('activities, employers and sectors', 'কাজ, নিয়োগকর্তা ও খাত বিষয়ক', 'Tätigkeiten, Arbeitgebern und Branchen'),
   steps: [
+    {
+      kind: 'scene',
+      art: 'office',
+      text: {
+        en: 'At the information stand, Frau Weber from the employment agency knows every employer at the fair. Zillur wants to know: who needs IT help?',
+        bn: 'তথ্য কেন্দ্রে আছেন কর্মসংস্থান অফিসের Frau Weber, মেলার সব নিয়োগকর্তাকে তিনি চেনেন। Zillur জানতে চায়: কার IT সাহায্য দরকার?',
+        de: 'Am Infostand kennt Frau Weber von der Arbeitsagentur alle Arbeitgeber der Messe. Zillur möchte wissen: Wer braucht IT-Hilfe?',
+      },
+      line: { who: 'Frau Weber', de: 'Guten Tag! Was kann ich für Sie tun?', en: 'Hello! What can I do for you?', bn: 'শুভ দিন! আপনার জন্য কী করতে পারি?' },
+    },
     {
       kind: 'story',
       lines: [
@@ -102,6 +153,12 @@ export const episode2: Episode = {
         { who: 'Frau Weber', de: 'Nicht alle. Aber alle brauchen Hilfe: Computer einrichten, Passwörter ändern, Daten sichern.', en: 'Not all. But all of them need help: setting up computers, changing passwords, backing up data.', bn: 'সবার না। তবে সবারই সাহায্য লাগে: কম্পিউটার সেট আপ, পাসওয়ার্ড বদলানো, ডেটা ব্যাকআপ।' },
         { who: 'Frau Weber', de: 'Fragen Sie immer: Wo ist der Arbeitsplatz? Wie groß ist das Team?', en: 'Always ask: Where is the workplace? How big is the team?', bn: 'সবসময় জিজ্ঞেস করবেন: কর্মস্থল কোথায়? টিম কত বড়?' },
       ],
+    },
+    {
+      kind: 'listen',
+      line: { who: 'Frau Weber', de: 'Wie groß ist das Team?', en: 'How big is the team?', bn: 'টিম কত বড়?' },
+      options: ['Wo ist der Arbeitsplatz?', 'Wie groß ist das Team?', 'Wie heißt die Firma?'],
+      answer: 1,
     },
     { kind: 'words', ids: ['arbeitgeber', 'firma', 'betrieb', 'branche', 'klinik', 'praxis', 'handwerk', 'handel', 'verwaltung', 'pflege'] },
     {
@@ -121,7 +178,22 @@ export const episode2: Episode = {
     { kind: 'match', prompt: { en: 'Match the job with the activity.', bn: 'পেশার সাথে কাজ মেলান।', de: 'Ordnen Sie Beruf und Tätigkeit zu.' }, pairs: [['Die Erzieherin', 'betreut Kinder.'], ['Der Maler', 'streicht Wände.'], ['Die Friseurin', 'schneidet Haare.'], ['Der Zahnarzt', 'behandelt Zähne.'], ['Der Administrator', 'verwaltet Server.']] },
     { kind: 'choice', question: 'Ein Pfleger arbeitet ___.', options: ['im Handwerk', 'in der Pflege', 'im Handel'], answer: 1, why: { en: 'A "Pfleger" works in nursing care.', bn: '"Pfleger" নার্সিং সেবায় কাজ করেন।', de: 'Ein Pfleger arbeitet in der Pflege.' } },
     { kind: 'choice', question: '___ Branche arbeiten Sie?', options: ['In welcher', 'Bei welche', 'Wo'], answer: 0, why: { en: '"die Branche" → in welcher (Dativ).', bn: '"die Branche" → in welcher (Dativ)।', de: '„die Branche" → in welcher (Dativ).' } },
-    { kind: 'build', prompt: { en: 'Build the question: "How big is your team?"', bn: 'প্রশ্নটি সাজান: "আপনার টিম কত বড়?"', de: 'Bauen Sie die Frage.' }, answer: ['Wie', 'groß', 'ist', 'Ihr', 'Team?'] },
+    { kind: 'build', prompt: { en: 'Build the question: "How big is your team?"', bn: 'প্রশ্নটি সাজান: "আপনার টিম কত বড়?"', de: 'Bauen Sie die Frage.' }, answer: ['Wie', 'groß', 'ist', 'Ihr', 'Team?'], extra: ['viel'] },
+    {
+      kind: 'roleplay',
+      title: { en: 'Questions at the clinic stand', bn: 'ক্লিনিকের স্টলে প্রশ্ন', de: 'Fragen am Stand der Klinik' },
+      turns: [
+        { who: 'Frau Weber', de: 'Das ist der Stand der Klinik. Fragen Sie ruhig!', en: 'This is the clinic\'s stand. Go ahead and ask!', bn: 'এটা ক্লিনিকের স্টল। নিঃসংকোচে প্রশ্ন করুন!' },
+        { who: 'Zillur', you: true, de: 'Suchen Sie einen Administrator?', en: 'Are you looking for an administrator?', bn: 'আপনারা কি একজন অ্যাডমিনিস্ট্রেটর খুঁজছেন?', extra: ['Sie'] },
+        { who: 'Herr Brandt', de: 'Ja, ab September. Wir haben zweihundert Computer.', en: 'Yes, from September. We have two hundred computers.', bn: 'হ্যাঁ, সেপ্টেম্বর থেকে। আমাদের দুইশ কম্পিউটার আছে।' },
+        { who: 'Zillur', you: true, de: 'Wie viele Mitarbeiter hat die IT?', en: 'How many employees does IT have?', bn: 'IT বিভাগে কতজন কর্মী আছে?', extra: ['viel'] },
+        { who: 'Herr Brandt', de: 'Drei Kollegen. Sie wären der vierte.', en: 'Three colleagues. You would be the fourth.', bn: 'তিনজন সহকর্মী। আপনি হবেন চতুর্থ জন।' },
+        { who: 'Zillur', you: true, de: 'Wo ist der Arbeitsplatz?', en: 'Where is the workplace?', bn: 'কর্মস্থল কোথায়?', extra: ['Wer'] },
+        { who: 'Herr Brandt', de: 'Hier in Dortmund, nur zehn Minuten vom Hauptbahnhof.', en: 'Here in Dortmund, only ten minutes from the main station.', bn: 'এখানেই Dortmund-এ, প্রধান স্টেশন থেকে মাত্র দশ মিনিট।' },
+      ],
+    },
+    { kind: 'dictate', line: { who: 'Frau Weber', de: 'Die Firma sucht einen Administrator.', en: 'The company is looking for an administrator.', bn: 'কোম্পানিটি একজন অ্যাডমিনিস্ট্রেটর খুঁজছে।' } },
+    { kind: 'speak', line: { who: 'Zillur', de: 'In welcher Branche arbeiten Sie?', en: 'Which sector do you work in?', bn: 'আপনি কোন খাতে কাজ করেন?' } },
     {
       kind: 'rule',
       title: { en: 'Stress in long words', bn: 'লম্বা শব্দে কোথায় জোর দিবেন', de: 'Wortakzent bei Komposita' },
@@ -141,6 +213,7 @@ export const episode2: Episode = {
 export const episode3: Episode = {
   id: 'l1-e3',
   title: 'Ein Tag in der Kita',
+  art: 'kita',
   summary: {
     en: 'Zillur helps Lena\'s daycare with its computers for one day.',
     bn: 'Zillur একদিনের জন্য Lena-র ডে-কেয়ারের কম্পিউটার ঠিক করতে যায়।',
@@ -148,6 +221,15 @@ export const episode3: Episode = {
   },
   book: book('separable verbs, modal verbs and word order', 'trennbare Verben, Modalverben ও বাক্যে শব্দক্রম বিষয়ক', 'trennbaren Verben, Modalverben und Satzstellung'),
   steps: [
+    {
+      kind: 'scene',
+      art: 'kita',
+      text: {
+        en: 'A week later Lena calls: the daycare printer is broken, and nobody knows what to do. Zillur offers to help for one day. His first real IT job in Germany!',
+        bn: 'এক সপ্তাহ পরে Lena ফোন করে: ডে-কেয়ারের প্রিন্টার নষ্ট, কেউ বুঝতে পারছে না কী করবে। Zillur একদিন সাহায্য করতে রাজি হয়। জার্মানিতে তার প্রথম আসল IT কাজ!',
+        de: 'Eine Woche später ruft Lena an: Der Drucker in der Kita ist kaputt, und niemand weiß weiter. Zillur hilft einen Tag lang. Sein erster echter IT-Einsatz in Deutschland!',
+      },
+    },
     {
       kind: 'story',
       lines: [
@@ -158,7 +240,22 @@ export const episode3: Episode = {
         { who: 'Zillur', de: 'Fertig! Der Drucker läuft. Ich rufe dich an, wenn es noch Probleme gibt.', en: 'Done! The printer works. I will call you if there are still problems.', bn: 'হয়ে গেছে! প্রিন্টার চলছে। আর সমস্যা হলে আমি তোমাকে ফোন করব।' },
       ],
     },
+    {
+      kind: 'listen',
+      line: { who: 'Lena', de: 'Der Drucker druckt nicht.', en: 'The printer does not print.', bn: 'প্রিন্টার প্রিন্ট করছে না।' },
+      options: ['Der Drucker druckt nicht.', 'Der Drucker ist nicht da.', 'Der Computer startet nicht.'],
+      answer: 0,
+    },
     { kind: 'words', ids: ['anrufen', 'anfangen', 'aufraeumen', 'einrichten', 'abholen'] },
+    {
+      kind: 'tip',
+      title: { en: 'The verb bracket', bn: 'verb-এর বন্ধনী (Satzklammer)', de: 'Die Satzklammer' },
+      text: {
+        en: 'Think of German sentences as a sandwich: the conjugated verb is the top slice (position 2), the prefix or infinitive is the bottom slice (the end). Everything else goes in between.',
+        bn: 'জার্মান বাক্যকে স্যান্ডউইচের মতো ভাবুন: রূপান্তরিত verb ওপরের রুটি (দ্বিতীয় স্থান), prefix বা infinitive নিচের রুটি (শেষে)। বাকি সব মাঝখানে।',
+        de: 'Ein deutscher Satz ist wie ein Sandwich: Das konjugierte Verb ist oben (Position 2), Präfix oder Infinitiv unten (am Ende). Alles andere steht dazwischen.',
+      },
+    },
     {
       kind: 'rule',
       title: { en: 'Separable verbs', bn: 'Trennbare Verben (আলাদা হওয়া verb)', de: 'Trennbare Verben' },
@@ -188,7 +285,21 @@ export const episode3: Episode = {
       ],
     },
     { kind: 'build', prompt: { en: 'Build: "The children tidy up at 10."', bn: 'সাজান: "বাচ্চারা ১০টায় গোছায়।"', de: 'Bauen Sie den Satz.' }, answer: ['Die', 'Kinder', 'räumen', 'um', '10', 'Uhr', 'auf.'] },
-    { kind: 'build', prompt: { en: 'Build: "Can you set up the printer?"', bn: 'সাজান: "তুমি কি প্রিন্টার সেট আপ করতে পারবে?"', de: 'Bauen Sie die Frage.' }, answer: ['Kannst', 'du', 'den', 'Drucker', 'einrichten?'] },
+    { kind: 'build', prompt: { en: 'Build: "Can you set up the printer?"', bn: 'সাজান: "তুমি কি প্রিন্টার সেট আপ করতে পারবে?"', de: 'Bauen Sie die Frage.' }, answer: ['Kannst', 'du', 'den', 'Drucker', 'einrichten?'], extra: ['ein'] },
+    { kind: 'build', answer: ['Ich', 'muss', 'zuerst', 'das', 'Netzwerk', 'prüfen.'], listen: { who: 'Zillur' } },
+    {
+      kind: 'roleplay',
+      title: { en: 'Lena calls again', bn: 'Lena আবার ফোন করে', de: 'Lena ruft wieder an' },
+      turns: [
+        { who: 'Lena', de: 'Hallo Zillur! Jetzt funktioniert das WLAN nicht.', en: 'Hi Zillur! Now the Wi-Fi does not work.', bn: 'হ্যালো Zillur! এবার WLAN কাজ করছে না।' },
+        { who: 'Zillur', you: true, de: 'Ich komme morgen um acht Uhr vorbei.', en: 'I will come by tomorrow at eight.', bn: 'আমি কাল আটটায় চলে আসব।', extra: ['an'] },
+        { who: 'Lena', de: 'Super! Kannst du auch den Laptop von Frau Kaya ansehen?', en: 'Great! Can you also look at Frau Kaya\'s laptop?', bn: 'দারুণ! তুমি কি Frau Kaya-র ল্যাপটপটাও দেখতে পারবে?' },
+        { who: 'Zillur', you: true, de: 'Klar, das kann ich machen.', en: 'Sure, I can do that.', bn: 'অবশ্যই, আমি সেটা করতে পারব।', extra: ['muss'] },
+        { who: 'Lena', de: 'Danke! Bis morgen!', en: 'Thanks! See you tomorrow!', bn: 'ধন্যবাদ! কাল দেখা হবে!' },
+      ],
+    },
+    { kind: 'dictate', line: { who: 'Zillur', de: 'Ich rufe dich morgen an.', en: 'I will call you tomorrow.', bn: 'আমি কাল তোমাকে ফোন করব।' } },
+    { kind: 'speak', line: { who: 'Lena', de: 'Kannst du den Drucker einrichten?', en: 'Can you set up the printer?', bn: 'তুমি কি প্রিন্টারটা সেট আপ করতে পারবে?' } },
     { kind: 'choice', question: 'Die Eltern ___ die Kinder um 16 Uhr ___.', options: ['abholen … –', 'holen … ab', 'holen ab … –'], answer: 1, why: { en: '"abholen" splits: holen … ab.', bn: '"abholen" আলাদা হয়: holen … ab।', de: '„abholen" ist trennbar: holen … ab.' } },
     { kind: 'choice', question: 'Zillur ___ heute lange arbeiten.', options: ['musst', 'muss', 'müssen'], answer: 1, why: { en: 'er muss: no ending.', bn: 'er muss: কোনো ending নেই।', de: 'er muss: ohne Endung.' } },
     {
