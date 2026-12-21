@@ -17,6 +17,7 @@ const LOOKS: Record<string, Look> = {
   Karim: { bg: '#fbe9b7', skin: '#8b5631', hair: '#16110e', shirt: '#e8a521', style: 'curly' },
   Nora: { bg: '#fde2ea', skin: '#e9b48e', hair: '#7a2e3b', shirt: '#2b2b2b', style: 'bob' },
   'Frau Klein': { bg: '#dff0e6', skin: '#c98b62', hair: '#3a2418', shirt: '#2f8a75', style: 'pony', glasses: true },
+  'Frau Sommer': { bg: '#fff0d6', skin: '#f0c9a6', hair: '#c4672f', shirt: '#2a7f8f', style: 'bob' },
   'Herr Brandt': { bg: '#d6e4f5', skin: '#efc6a4', hair: '#6d4c35', shirt: '#2d5d9a', style: 'short', glasses: true },
 };
 

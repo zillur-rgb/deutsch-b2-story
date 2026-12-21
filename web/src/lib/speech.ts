@@ -12,6 +12,7 @@ const VOICES: Record<string, { voice: string; male: boolean }> = {
   'Herr Brandt': { voice: 'Orus', male: true },
   Nora: { voice: 'Leda', male: false },
   'Frau Klein': { voice: 'Sulafat', male: false },
+  'Frau Sommer': { voice: 'Kore', male: false },
 };
 const DEFAULT = { voice: 'Kore', male: false };
 export const voiceOf = (who?: string) => VOICES[who ?? ''] ?? DEFAULT;
