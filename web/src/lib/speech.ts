@@ -21,13 +21,60 @@ export const audioUrl = (text: string, who?: string) =>
   `/api/audio?v=${voiceOf(who).voice}&t=${encodeURIComponent(text.trim())}`;
 
 let natural: Promise<boolean> | null = null;
+/** The answer of hasNaturalVoices() once it is known. */
+let naturalNow: boolean | null = null;
 /** Whether the server can make natural voices. Asked once per visit. */
 export function hasNaturalVoices() {
   natural ??= fetch('/api/audio/status')
     .then((r) => (r.ok ? r.json() : { natural: false }))
     .then((s: { natural?: boolean }) => Boolean(s.natural))
-    .catch(() => false);
+    .catch(() => false)
+    .then((n) => (naturalNow = n));
   return natural;
+}
+
+/*
+ * iPhones only allow sound that starts directly inside a tap. So:
+ * - one audio element is reused for every clip and unlocked by the first tap,
+ * - the device voice is also unlocked by the first tap,
+ * - and a tap never waits for the network before it starts speaking.
+ */
+const SILENCE =
+  'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+let player: HTMLAudioElement | null = null;
+let unlocked = false;
+const unlockHooks: (() => void)[] = [];
+/** Runs fn inside the first tap (used by the sound effects). */
+export const onUnlock = (fn: () => void) => (unlocked ? fn() : unlockHooks.push(fn));
+
+function getPlayer() {
+  player ??= new Audio();
+  player.setAttribute('playsinline', '');
+  return player;
+}
+
+export function unlockAudio() {
+  if (unlocked || typeof window === 'undefined') return;
+  unlocked = true;
+  try {
+    const el = getPlayer();
+    el.src = SILENCE;
+    void el.play().catch(() => undefined);
+  } catch {
+    /* ignore */
+  }
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    window.speechSynthesis.speak(u);
+  }
+  for (const fn of unlockHooks.splice(0)) fn();
+}
+
+if (typeof window !== 'undefined') {
+  void hasNaturalVoices();
+  for (const ev of ['pointerdown', 'touchend', 'keydown'] as const)
+    window.addEventListener(ev, unlockAudio, { capture: true, passive: true });
 }
 
 let audio: HTMLAudioElement | null = null;
@@ -39,10 +86,13 @@ function halt() {
   token++;
   if (audio) {
     audio.pause();
-    audio.removeAttribute('src');
     audio = null;
   }
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    const s = window.speechSynthesis;
+    // cancel() when nothing is playing makes the next speak() silent on some iPhones.
+    if (s.speaking || s.pending) s.cancel();
+  }
 }
 
 export function stopSpeaking() {
@@ -67,10 +117,13 @@ export async function sayAll(lines: { text: string; who?: string }[]) {
 }
 
 async function speakOne(text: string, who: string | undefined, slow: boolean): Promise<void> {
+  unlockAudio();
   halt();
   const mine = token;
   const url = audioUrl(text, who);
-  if (!failed.has(url) && (await hasNaturalVoices())) {
+  // Decide without waiting when we can, so the sound still starts inside the tap.
+  const useClip = !failed.has(url) && (naturalNow ?? (await hasNaturalVoices()));
+  if (useClip) {
     if (mine !== token) return;
     try {
       await playClip(url, slow ? 0.8 : 1, mine);
@@ -85,7 +138,9 @@ async function speakOne(text: string, who: string | undefined, slow: boolean): P
 
 function playClip(url: string, rate: number, mine: number) {
   return new Promise<void>((resolve, reject) => {
-    const el = new Audio(url);
+    const el = getPlayer();
+    el.onended = el.onerror = el.onpause = null;
+    el.src = url;
     el.playbackRate = rate;
     el.preservesPitch = true;
     audio = el;
@@ -125,8 +180,18 @@ function deviceVoice(text: string, who: string | undefined, rate: number) {
     u.rate = rate;
     const voice = pickVoice(voiceOf(who).male);
     if (voice) u.voice = voice;
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
-    window.speechSynthesis.speak(u);
+    let over = false;
+    const end = () => {
+      if (over) return;
+      over = true;
+      resolve();
+    };
+    u.onend = end;
+    u.onerror = end;
+    // Some phones never report the end: give up after a generous time.
+    setTimeout(end, 1500 + (text.length * 120) / rate);
+    const synth = window.speechSynthesis;
+    if (synth.paused) synth.resume();
+    synth.speak(u);
   });
 }

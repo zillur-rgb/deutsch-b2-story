@@ -69,7 +69,21 @@ export const ui = {
   tapToSpeak: t('Tap and speak', 'চাপুন আর বলুন', 'Tippen und sprechen'),
   tapWhenDone: t('Done? Tap to stop', 'শেষ? থামাতে চাপুন', 'Fertig? Zum Beenden tippen'),
   heardNothing: t('I heard nothing. Tap the microphone and speak a little louder.', 'কিছু শুনতে পাইনি। মাইক্রোফোনে চাপ দিয়ে একটু জোরে বলুন।', 'Ich habe nichts gehört. Tippen Sie auf das Mikrofon und sprechen Sie etwas lauter.'),
-  micDenied: t('The microphone is blocked. Allow microphone access for this site in your browser settings.', 'মাইক্রোফোন বন্ধ আছে। ব্রাউজারের সেটিংসে এই সাইটের জন্য মাইক্রোফোনের অনুমতি দিন।', 'Das Mikrofon ist blockiert. Erlauben Sie den Mikrofonzugriff für diese Seite in den Browsereinstellungen.'),
+  micDenied: t(
+    'The microphone or speech recognition is blocked. Allow the microphone for this site. On iPhone also turn on Dictation (Settings › General › Keyboard › Enable Dictation).',
+    'মাইক্রোফোন বা কথা চেনার সুবিধা বন্ধ আছে। এই সাইটের জন্য মাইক্রোফোনের অনুমতি দিন। iPhone-এ Dictation-ও চালু করুন (Settings › General › Keyboard › Enable Dictation)।',
+    'Mikrofon oder Spracherkennung ist blockiert. Erlauben Sie das Mikrofon für diese Seite. Auf dem iPhone auch die Diktierfunktion einschalten (Einstellungen › Allgemein › Tastatur › Diktierfunktion).',
+  ),
+  micBusy: t(
+    'Another app is using the microphone. Close it and try again.',
+    'অন্য কোনো অ্যাপ মাইক্রোফোন ব্যবহার করছে। সেটি বন্ধ করে আবার চেষ্টা করুন।',
+    'Eine andere App benutzt das Mikrofon. Schließen Sie sie und versuchen Sie es noch einmal.',
+  ),
+  micBroken: t(
+    'Speech recognition does not work in this browser. On iPhone, open the app in Safari and turn on Dictation (Settings › General › Keyboard). You can also just say the sentence aloud and continue.',
+    'এই ব্রাউজারে কথা চেনার সুবিধা কাজ করছে না। iPhone-এ অ্যাপটি Safari-তে খুলুন আর Dictation চালু করুন (Settings › General › Keyboard)। চাইলে বাক্যটি জোরে বলে এগিয়েও যেতে পারেন।',
+    'Die Spracherkennung funktioniert in diesem Browser nicht. Öffnen Sie die App auf dem iPhone in Safari und schalten Sie die Diktierfunktion ein (Einstellungen › Allgemein › Tastatur). Sie können den Satz auch einfach laut sagen und weitermachen.',
+  ),
   listening: t('Listening …', 'শুনছি …', 'Ich höre zu …'),
   saidIt: t('I said it', 'আমি বলেছি', 'Gesagt'),
   noMic: t('Your browser cannot listen. Say it aloud, then tap "I said it".', 'আপনার ব্রাউজার শুনতে পারে না। জোরে বলুন, তারপর "আমি বলেছি" চাপুন।', 'Ihr Browser kann nicht zuhören. Sprechen Sie laut und tippen Sie dann auf „Gesagt".'),

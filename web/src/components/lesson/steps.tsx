@@ -6,7 +6,7 @@ import type { Line, Step } from '@/content/types';
 import { ui } from '@/lib/i18n';
 import { shuffled } from '@/lib/shuffle';
 import { sfx } from '@/lib/sfx';
-import { say, sayAll } from '@/lib/speech';
+import { say, sayAll, stopSpeaking } from '@/lib/speech';
 import { closeEnough } from '@/lib/streak';
 import { Scene } from '../Art';
 import { useApp } from '../AppContext';
@@ -612,6 +612,11 @@ interface Recognition {
   stop: () => void;
 }
 
+/** iPhone and iPad, including iPads that call themselves a Mac. */
+const isApple = () =>
+  typeof navigator !== 'undefined' &&
+  (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+
 const norm = (s: string) =>
   s
     .toLowerCase()
@@ -625,7 +630,9 @@ export function SpeakStep({ step }: { step: Of<'speak'> }) {
   const [listening, setListening] = useState(false);
   const [done, setDone] = useState(false);
   const [live, setLive] = useState('');
-  const [problem, setProblem] = useState<'nothing' | 'denied' | null>(null);
+  const [problem, setProblem] = useState<'nothing' | 'denied' | 'busy' | 'broken' | null>(null);
+  const error = useRef('');
+  const started = useRef(0);
   const rec = useRef<Recognition | null>(null);
   const text = useRef('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -665,8 +672,19 @@ export function SpeakStep({ step }: { step: Of<'speak'> }) {
     setListening(false);
     setLive('');
     const said = text.current.trim();
-    if (said) setHeard(said);
-    else setProblem((p) => p ?? 'nothing');
+    if (said) return setHeard(said);
+    const e = error.current;
+    const quick = Date.now() - started.current < 1500;
+    setProblem((p) =>
+      p ??
+      (e === 'not-allowed' || e === 'service-not-allowed'
+        ? 'denied'
+        : e === 'audio-capture'
+          ? 'busy'
+          : e === 'no-speech' || (!e && !quick)
+            ? 'nothing'
+            : 'broken'),
+    );
   }
 
   function stop() {
@@ -679,17 +697,22 @@ export function SpeakStep({ step }: { step: Of<'speak'> }) {
 
   function listen() {
     if (!Ctor) return;
+    stopSpeaking(); // a voice that is still playing blocks the microphone on iPhones
     const r = new (Ctor as new () => Recognition)();
     r.lang = 'de-DE';
     r.interimResults = true;
-    r.continuous = true;
+    // iPhones handle one sentence at a time much better than an open-ended session.
+    r.continuous = !isApple();
     text.current = '';
+    error.current = '';
+    started.current = Date.now();
     r.onresult = (e) => {
-      text.current = Array.from(e.results, (res) => res[0].transcript).join(' ');
+      const said = Array.from(e.results, (res) => res[0].transcript).join(' ').trim();
+      if (said) text.current = said;
       setLive(text.current);
     };
     r.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') setProblem('denied');
+      error.current = e.error ?? 'unknown';
     };
     r.onend = () => {
       if (rec.current === r) finish();
@@ -740,7 +763,15 @@ export function SpeakStep({ step }: { step: Of<'speak'> }) {
           )}
           {!listening && problem && (
             <p role="status" className="no-text">
-              {problem === 'denied' ? tr(ui.micDenied) : tr(ui.heardNothing)}
+              {tr(
+                problem === 'denied'
+                  ? ui.micDenied
+                  : problem === 'busy'
+                    ? ui.micBusy
+                    : problem === 'broken'
+                      ? ui.micBroken
+                      : ui.heardNothing,
+              )}
             </p>
           )}
         </>

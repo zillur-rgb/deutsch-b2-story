@@ -1,11 +1,24 @@
 'use client';
 
 import { getSettings } from './settings';
+import { onUnlock } from './speech';
 
 let ctx: AudioContext | null = null;
 
+// iPhones start an AudioContext only inside a tap.
+if (typeof window !== 'undefined')
+  onUnlock(() => {
+    try {
+      ctx ??= new AudioContext();
+      void ctx.resume();
+    } catch {
+      /* no audio on this device */
+    }
+  });
+
 function tone(freq: number, at: number, length: number, type: OscillatorType = 'sine', volume = 0.12) {
   ctx ??= new AudioContext();
+  if (ctx.state === 'suspended') void ctx.resume();
   const start = ctx.currentTime + at;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
