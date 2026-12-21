@@ -28,18 +28,47 @@ export interface Word {
   example: string;
 }
 
+export type SceneId = 'fair' | 'kita' | 'office' | 'classroom' | 'cafe' | 'home';
+
+/** A line the learner says in a role play. `extra` adds wrong word tiles. */
+export interface Turn extends Line {
+  you?: boolean;
+  extra?: string[];
+}
+
 export type Step =
+  /** An illustrated moment of the story, told in the learner's language. */
+  | { kind: 'scene'; art: SceneId; text: Text3; line?: Line }
+  /** A dialogue that appears line by line, with voices. */
   | { kind: 'story'; lines: Line[] }
+  /** Flash cards with new words. */
   | { kind: 'words'; ids: string[] }
+  /** A short learning strategy. */
+  | { kind: 'tip'; title: Text3; text: Text3 }
   | { kind: 'rule'; title: Text3; text: Text3; examples: Sentence[] }
-  | { kind: 'choice'; question: string; options: string[]; answer: number; why: Text3 }
-  | { kind: 'build'; prompt: Text3; answer: string[] }
+  /** Multiple choice. With `audio`, the question is played first. */
+  | { kind: 'choice'; question: string; options: string[]; answer: number; why: Text3; audio?: boolean }
+  /** Hear a sentence and pick what was said. */
+  | { kind: 'listen'; line: Line; options: string[]; answer: number; why?: Text3 }
+  /** Put word tiles in order. With `listen`, the sentence is heard, not read. */
+  | { kind: 'build'; prompt?: Text3; answer: string[]; extra?: string[]; listen?: { who?: string } }
   | { kind: 'match'; prompt: Text3; pairs: [string, string][] }
+  /** The learner plays Zillur and builds his lines. */
+  | { kind: 'roleplay'; title: Text3; turns: Turn[] }
+  /** Hear and type. */
+  | { kind: 'dictate'; line: Line }
+  /** Say a sentence aloud; the browser listens. */
+  | { kind: 'speak'; line: Line }
   | { kind: 'write'; task: Text3; model: string; checklist: Text3[] };
+
+export type StepKind = Step['kind'];
+export const SCORED: StepKind[] = ['choice', 'listen', 'build', 'match', 'roleplay', 'dictate'];
 
 export interface Episode {
   id: string;
   title: string;
+  /** Picture for the episode card. */
+  art?: SceneId;
   summary: Text3;
   book: Text3;
   steps: Step[];

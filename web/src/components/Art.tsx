@@ -1,0 +1,195 @@
+import type { SceneId } from '@/content/types';
+
+interface Look {
+  bg: string;
+  skin: string;
+  hair: string;
+  shirt: string;
+  style: 'short' | 'pony' | 'bob' | 'curly';
+  beard?: boolean;
+  glasses?: boolean;
+}
+
+const LOOKS: Record<string, Look> = {
+  Zillur: { bg: '#cfe6d8', skin: '#a8683c', hair: '#1c1714', shirt: '#1f5b4a', style: 'short', beard: true },
+  Lena: { bg: '#f8dccf', skin: '#f3cba8', hair: '#e2b04a', shirt: '#e0674f', style: 'pony' },
+  'Frau Weber': { bg: '#e3dcf3', skin: '#ecc3a3', hair: '#a9a4a0', shirt: '#6b4fa0', style: 'bob', glasses: true },
+  Karim: { bg: '#fbe9b7', skin: '#8b5631', hair: '#16110e', shirt: '#e8a521', style: 'curly' },
+  'Herr Brandt': { bg: '#d6e4f5', skin: '#efc6a4', hair: '#6d4c35', shirt: '#2d5d9a', style: 'short', glasses: true },
+};
+
+function Person({ look, x = 0, y = 0, scale = 1 }: { look: Look; x?: number; y?: number; scale?: number }) {
+  const { skin, hair, shirt, style } = look;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d="M10 64 C10 46 20 40 32 40 C44 40 54 46 54 64 Z" fill={shirt} />
+      <rect x="27" y="33" width="10" height="9" rx="3" fill={skin} />
+      {style === 'pony' && <path d="M44 18 C56 22 54 40 46 42 C50 32 48 26 44 24 Z" fill={hair} />}
+      {style === 'bob' && <path d="M16 26 C14 10 50 8 48 26 L48 36 L42 36 L42 24 L22 24 L22 36 L16 36 Z" fill={hair} />}
+      <circle cx="32" cy="24" r="13" fill={skin} />
+      {style === 'short' && <path d="M19 22 C18 9 46 7 45 21 C40 15 30 13 19 22 Z" fill={hair} />}
+      {style === 'pony' && <path d="M19 23 C18 9 46 8 45 22 C38 14 28 13 19 23 Z" fill={hair} />}
+      {style === 'bob' && <path d="M19 22 C20 11 44 10 45 22 C38 16 27 15 19 22 Z" fill={hair} />}
+      {style === 'curly' && (
+        <g fill={hair}>
+          {[20, 25, 31, 37, 43].map((cx, i) => (
+            <circle key={cx} cx={cx} cy={i % 2 ? 11 : 14} r="6" />
+          ))}
+          <circle cx="18" cy="20" r="4" />
+          <circle cx="46" cy="20" r="4" />
+        </g>
+      )}
+      {look.beard && <path d="M21 26 C22 40 42 40 43 26 C40 32 24 32 21 26 Z" fill={hair} opacity=".85" />}
+      <circle cx="27" cy="24" r="1.6" fill="#1d1a18" />
+      <circle cx="37" cy="24" r="1.6" fill="#1d1a18" />
+      <path d="M28 30 Q32 33 36 30" stroke="#5a2d1c" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      {look.glasses && (
+        <g stroke="#2b2b2b" strokeWidth="1.3" fill="none">
+          <circle cx="27" cy="24" r="4" />
+          <circle cx="37" cy="24" r="4" />
+          <path d="M31 24 L33 24" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** A friendly round portrait of a story character. */
+export function Avatar({ who, size = 40 }: { who: string; size?: number }) {
+  const look = LOOKS[who];
+  if (!look) {
+    return (
+      <svg className="avatar" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="32" fill="#e9e2d2" />
+        <path d="M18 20 h28 v26 h-28 z M32 20 v26" stroke="#7a6a4f" strokeWidth="3" fill="#fffaf0" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="avatar" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <clipPath id={`c-${who.replace(/\W/g, '')}`}>
+        <circle cx="32" cy="32" r="32" />
+      </clipPath>
+      <g clipPath={`url(#c-${who.replace(/\W/g, '')})`}>
+        <rect width="64" height="64" fill={look.bg} />
+        <Person look={look} y={4} />
+      </g>
+    </svg>
+  );
+}
+
+const Z = LOOKS.Zillur;
+
+/** Flat illustrations for the places in the story. */
+export function Scene({ id }: { id: SceneId }) {
+  return (
+    <svg className="scene" viewBox="0 0 360 200" role="img" aria-hidden="true">
+      {SCENES[id]}
+    </svg>
+  );
+}
+
+const SCENES: Record<SceneId, React.ReactNode> = {
+  fair: (
+    <>
+      <rect width="360" height="200" fill="#dff0ea" />
+      <rect y="150" width="360" height="50" fill="#c9b89a" />
+      <path d="M0 40 H360" stroke="#b8d8cc" strokeWidth="2" />
+      {[
+        ['#1f5b4a', 'IT'],
+        ['#e0674f', 'Kita'],
+        ['#6b4fa0', 'Klinik'],
+      ].map(([c, label], i) => (
+        <g key={label} transform={`translate(${20 + i * 115} 52)`}>
+          <rect width="100" height="22" rx="4" fill={c} />
+          <text x="50" y="16" textAnchor="middle" fontSize="13" fill="#fff" fontFamily="system-ui" fontWeight="700">
+            {label}
+          </text>
+          <rect y="22" width="100" height="76" fill="#fffaf0" />
+          <rect x="10" y="70" width="80" height="28" fill={c} opacity=".25" />
+        </g>
+      ))}
+      <Person look={Z} x={120} y={98} scale={1.25} />
+      <Person look={LOOKS.Lena} x={170} y={98} scale={1.25} />
+      <circle cx="320" cy="25" r="10" fill="#f2b134" />
+    </>
+  ),
+  kita: (
+    <>
+      <rect width="360" height="200" fill="#fdf0d8" />
+      <rect y="160" width="360" height="40" fill="#e7c48f" />
+      <rect x="30" y="30" width="90" height="70" rx="6" fill="#bfe1f3" stroke="#fff" strokeWidth="6" />
+      {['#e0674f', '#f2b134', '#3c9d6d', '#4a7fd0'].map((c, i) => (
+        <rect key={c} x={150 + i * 26} y={140 - (i % 2) * 22} width="24" height="22" rx="3" fill={c} />
+      ))}
+      <rect x="250" y="95" width="80" height="50" rx="4" fill="#2b3a3c" />
+      <rect x="256" y="101" width="68" height="36" fill="#7fd0c4" />
+      <path d="M282 145 h16 l6 14 h-28 z" fill="#2b3a3c" />
+      <text x="290" y="125" textAnchor="middle" fontSize="16" fill="#b3362c" fontFamily="system-ui" fontWeight="700">
+        !
+      </text>
+      <Person look={LOOKS.Lena} x={60} y={110} scale={1.3} />
+    </>
+  ),
+  office: (
+    <>
+      <rect width="360" height="200" fill="#e6edf4" />
+      <rect y="150" width="360" height="50" fill="#9aa9b5" />
+      <rect x="250" y="40" width="70" height="110" rx="4" fill="#2b3a3c" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g key={i}>
+          <rect x="258" y={50 + i * 19} width="54" height="13" rx="2" fill="#3f5457" />
+          <circle cx="304" cy={56 + i * 19} r="2.5" fill={i % 2 ? '#6fd391' : '#f2b134'} />
+        </g>
+      ))}
+      <rect x="40" y="120" width="170" height="10" fill="#7a5c3e" />
+      <rect x="80" y="70" width="80" height="48" rx="4" fill="#2b3a3c" />
+      <rect x="86" y="76" width="68" height="36" fill="#1f5b4a" />
+      <path d="M92 86 h30 M92 94 h44 M92 102 h22" stroke="#9fe6c9" strokeWidth="3" />
+      <Person look={Z} x={160} y={86} scale={1.2} />
+    </>
+  ),
+  classroom: (
+    <>
+      <rect width="360" height="200" fill="#f3efe4" />
+      <rect x="40" y="25" width="200" height="100" rx="6" fill="#2e5b4c" stroke="#8a6a44" strokeWidth="6" />
+      <text x="60" y="65" fontSize="20" fill="#fff" fontFamily="system-ui">
+        Schule → Ausbildung
+      </text>
+      <text x="60" y="95" fontSize="18" fill="#d6e98a" fontFamily="system-ui">
+        B2 Beruf ✓
+      </text>
+      <rect y="160" width="360" height="40" fill="#cdb894" />
+      <Person look={Z} x={250} y={98} scale={1.2} />
+      <Person look={LOOKS.Karim} x={295} y={104} scale={1.05} />
+    </>
+  ),
+  cafe: (
+    <>
+      <rect width="360" height="200" fill="#f6e5d6" />
+      <rect x="20" y="20" width="120" height="80" rx="8" fill="#cfe7f0" stroke="#fff" strokeWidth="6" />
+      <rect y="160" width="360" height="40" fill="#b88a62" />
+      <rect x="110" y="132" width="150" height="10" rx="4" fill="#6d4a30" />
+      <path d="M150 120 h20 v12 h-20 z M200 120 h20 v12 h-20 z" fill="#fff" />
+      <path d="M156 112 q4 -6 0 -12 M206 112 q4 -6 0 -12" stroke="#b9a08a" strokeWidth="2" fill="none" />
+      <Person look={Z} x={60} y={92} scale={1.2} />
+      <Person look={LOOKS.Karim} x={240} y={92} scale={1.2} />
+    </>
+  ),
+  home: (
+    <>
+      <rect width="360" height="200" fill="#e9e4f3" />
+      <rect y="150" width="360" height="50" fill="#b9a7cf" />
+      <rect x="230" y="60" width="44" height="90" rx="3" fill="#2b3a3c" />
+      {[0, 1, 2].map((i) => (
+        <circle key={i} cx="262" cy={76 + i * 22} r="3" fill="#6fd391" />
+      ))}
+      <rect x="280" y="90" width="44" height="60" rx="3" fill="#3f5457" />
+      <rect x="40" y="122" width="150" height="8" fill="#7a5c3e" />
+      <path d="M70 120 h70 l8 -36 h-70 z" fill="#2b3a3c" />
+      <path d="M84 92 h50 M82 102 h38" stroke="#9fe6c9" strokeWidth="3" />
+      <Person look={Z} x={150} y={88} scale={1.2} />
+      <circle cx="330" cy="30" r="12" fill="#fffbe6" />
+    </>
+  ),
+};
