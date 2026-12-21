@@ -59,7 +59,7 @@ export default function Lessons() {
       <ul className="soon" lang="de">
         {upcoming.map((title, i) => (
           <li key={title}>
-            <span>🔒</span> Lektion {i + 2}: {title}
+            <span>🔒</span> Lektion {i + lessons.length + 1}: {title}
           </li>
         ))}
       </ul>

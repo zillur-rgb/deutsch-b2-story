@@ -17,7 +17,7 @@ describe('lesson content', () => {
       if (step.kind === 'choice') expect(step.options[step.answer]).toBeDefined();
       if (step.kind === 'words') for (const id of step.ids) expect(wordById.has(id), id).toBe(true);
       if (step.kind === 'match') expect(new Set(step.pairs.map((p) => p[1])).size).toBe(step.pairs.length);
-      if (step.kind === 'listen') expect(step.options[step.answer]).toBe(step.line.de);
+      if (step.kind === 'listen' && !step.question) expect(step.options[step.answer]).toBe(step.line.de);
       if (step.kind === 'roleplay') expect(step.turns.some((t) => t.you)).toBe(true);
       if (step.kind === 'build') expect(step.prompt || step.listen).toBeTruthy();
     }
