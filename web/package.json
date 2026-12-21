@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "dependencies": {
     "@fontsource/noto-sans-bengali": "^5.3.1",

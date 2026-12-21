@@ -6,8 +6,9 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
-    "dev:memory": "tsc -p tsconfig.json && node dist/main.memory.js"
+    "test": "vitest run && npm run test:load",
+    "dev:memory": "tsc -p tsconfig.json && node dist/main.memory.js",
+    "test:load": "tsc -p tsconfig.json && node -e \"import('./dist/users/mongo.store.js')\""
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -38,6 +39,6 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   }
 }

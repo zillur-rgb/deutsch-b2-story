@@ -1,7 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
-import { Connection, isValidObjectId, Model, Schema } from 'mongoose';
+// mongoose is CommonJS: only its default export is reliable from ES modules.
+import mongoose, { type Connection, type Model } from 'mongoose';
 import { EpisodeResult, NewUser, User, UsersStore, WordState } from './users.store.js';
+
+const { isValidObjectId, Schema } = mongoose;
 
 type UserDoc = Omit<User, 'id'> & { _id: unknown };
 
