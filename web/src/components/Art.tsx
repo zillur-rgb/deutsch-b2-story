@@ -276,10 +276,10 @@ function scenes(Z: Look): Record<SceneId, React.ReactNode> {
       <rect width="360" height="200" fill="#f3efe4" />
       <rect x="40" y="25" width="200" height="100" rx="6" fill="#2e5b4c" stroke="#8a6a44" strokeWidth="6" />
       <text x="60" y="65" fontSize="20" fill="#fff" fontFamily="system-ui">
-        Schule → Ausbildung
+        Hallo! · Guten Tag!
       </text>
       <text x="60" y="95" fontSize="18" fill="#d6e98a" fontFamily="system-ui">
-        B2 Beruf ✓
+        Deutsch ✓
       </text>
       <rect y="160" width="360" height="40" fill="#cdb894" />
       <Person look={Z} x={250} y={98} scale={1.2} />

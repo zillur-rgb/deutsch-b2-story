@@ -1,13 +1,13 @@
 import type { Lesson } from '../types';
 import type { Persona } from '../own/persona';
 import { a1Modul1 } from './modul1';
+import { a1Modul2 } from './modul2';
+import { a1Modul3 } from './modul3';
 
 /** A1 (Menschen A1.1 + A1.2): everyday life in Germany, one lesson per book module. */
-export const a1Lessons = (p: Persona): Lesson[] => [a1Modul1(p)];
+export const a1Lessons = (p: Persona): Lesson[] => [a1Modul1(p), a1Modul2(p), a1Modul3(p)];
 
 export const a1Upcoming = [
-  'Einkaufen und Dinge',
-  'Freizeit und Essen',
   'Unterwegs und Alltag',
   'Stadt und Wohnen',
   'Termine, Pläne, Gesundheit',
