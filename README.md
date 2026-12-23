@@ -26,11 +26,14 @@ Tests: `npm test` in either folder.
 
 ## Natural voices
 
-With `GEMINI_API_KEY` (from Google AI Studio) the API generates speech with Gemini text-to-speech. Each
-character has a voice (Zillur: Achird, Lena: Aoede, Frau Weber: Gacrux, Karim: Puck, narrator: Charon).
-A sentence is generated on first play and cached in MongoDB, so later plays cost nothing. Optional:
-`TTS_MODEL` to pick a model, `TTS_DAILY_LIMIT` (default 2000 new clips per day). Without the key the app
-uses the device's German voice.
+The API makes the speech itself with [Supertonic 3](https://github.com/supertone-inc/supertonic) (Supertone Inc.,
+Open RAIL-M; 8-bit version by sherpa-onnx). It is free and needs no key. The model (145 MB) is downloaded on
+first use and checked. `api/src/audio/speakable.ts` prepares the text: lists get pauses, and numbers, dates and
+abbreviations are spelled out. `api/src/audio/speech.service.ts` holds the speaker of each character.
+
+A sentence is made on first play and cached in MongoDB. `TTS_DAILY_LIMIT` (default 2000) limits new clips per
+day. With an optional `GEMINI_API_KEY` Gemini speaks instead. If the server cannot speak, the device's German
+voice is used.
 
 In MongoDB Atlas, the network access list must allow Vercel to connect (`0.0.0.0/0` on the free plan).
 
