@@ -4,6 +4,7 @@ import { heroName } from '@/lib/hero';
 import Link from 'next/link';
 import { Avatar, Scene } from '@/components/Art';
 import { useApp } from '@/components/AppContext';
+import { VoiceHint } from '@/components/OfflineVoice';
 import { ui } from '@/lib/i18n';
 import { useProgress } from '@/lib/progress';
 import { isDue } from '@/lib/review';
@@ -34,6 +35,7 @@ export default function Today() {
         {tr(hello)}, <span className="cap">{me?.username}</span>!
       </h1>
       {error ? <p className="error">{errorText(error)}</p> : null}
+      <VoiceHint />
 
       <div className="stat-row">
         <div className="stat">

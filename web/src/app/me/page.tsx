@@ -4,6 +4,8 @@ import { heroName } from '@/lib/hero';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Art';
+import { OfflineVoiceCard } from '@/components/OfflineVoice';
+import { piperOn } from '@/lib/piper';
 import { useApp } from '@/components/AppContext';
 import { api } from '@/lib/api';
 import { LANGS, ui } from '@/lib/i18n';
@@ -69,7 +71,7 @@ export default function MePage() {
           />
         </label>
         <div className="voice-note">
-          <p className="muted">{natural === null ? '…' : natural ? `✅ ${tr(ui.voiceNatural)}` : `ℹ️ ${tr(ui.voiceDevice)}`}</p>
+          <p className="muted">{natural === null ? '…' : natural ? `✅ ${tr(ui.voiceNatural)}` : piperOn() ? `✅ ${tr(ui.offlineReady)}` : `ℹ️ ${tr(ui.voiceDevice)}`}</p>
           <div className="row start">
             {[heroName(), 'Lena', 'Frau Weber', 'Karim'].map((who) => (
               <button key={who} type="button" className="chip-btn" onClick={() => say(`Hallo, ich bin ${who === 'Frau Weber' ? 'Frau Weber' : who}.`, who)}>
@@ -79,6 +81,8 @@ export default function MePage() {
           </div>
         </div>
       </div>
+
+      <OfflineVoiceCard />
 
       <h2 className="section">{tr(ui.account)}</h2>
       <div className="card links">

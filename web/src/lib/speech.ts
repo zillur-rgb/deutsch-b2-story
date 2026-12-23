@@ -2,6 +2,7 @@
 
 import { getSettings } from './settings';
 import { getHero } from './hero';
+import { piperClip, piperOn } from './piper';
 
 /** Each character of the story speaks with their own natural voice. */
 const VOICES: Record<string, { voice: string; male: boolean }> = {
@@ -145,6 +146,16 @@ async function speakOne(text: string, who: string | undefined, slow: boolean): P
     } catch {
       if (mine !== token) return;
       failed.add(url); // the device voice takes over for this sentence
+    }
+  }
+  if (mine === token && piperOn()) {
+    try {
+      const clip = await piperClip(text, voiceOf(who).male, slow);
+      if (mine !== token) return;
+      await playClip(clip, 1, mine);
+      return;
+    } catch {
+      if (mine !== token) return; // otherwise the device voice takes over
     }
   }
   if (mine === token) await deviceVoice(text, who, slow ? 0.75 : 0.92);
