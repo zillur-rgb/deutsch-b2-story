@@ -2,22 +2,43 @@ import { Body, Controller, Get, HttpCode, Inject, Post, Res, UseGuards } from '@
 import type { Response } from 'express';
 import { z } from 'zod';
 import { ZodPipe } from '../common/zod.pipe.js';
-import { User } from '../users/users.store.js';
+import { User, UsersStore } from '../users/users.store.js';
 import { AuthService, publicUser } from './auth.service.js';
-import { CurrentUser, SessionGuard } from './guards.js';
-import { newPinSchema, pinSchema, usernameSchema } from './pin.js';
+import { CurrentUser, OwnPinGuard, SessionGuard } from './guards.js';
+import { newSecretSchema, passwordSchema, secretSchema, usernameSchema } from './pin.js';
+import { profileSchema } from './profile.js';
 import { SessionService } from './session.service.js';
 
-const loginSchema = z.object({ username: usernameSchema, pin: pinSchema });
-const setupSchema = z.object({ setupCode: z.string().max(200), username: usernameSchema, pin: newPinSchema });
-const changeSchema = z.object({ currentPin: pinSchema, newPin: newPinSchema });
+const loginSchema = z.object({ username: usernameSchema, pin: secretSchema });
+const setupSchema = z.object({ setupCode: z.string().max(200), username: usernameSchema, pin: newSecretSchema });
+const changeSchema = z.object({ currentPin: secretSchema, newPin: newSecretSchema });
+const registerSchema = z.object({ invite: z.string().min(1).max(100), username: usernameSchema, password: passwordSchema });
 
 @Controller('auth')
 export class AuthController {
   constructor(
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(SessionService) private readonly sessions: SessionService,
+    @Inject(UsersStore) private readonly store: UsersStore,
   ) {}
+
+  @Post('register')
+  async register(
+    @Body(new ZodPipe(registerSchema)) body: z.infer<typeof registerSchema>,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const user = await this.auth.register(body.invite, body.username, body.password);
+    await this.sessions.start(res, user);
+    return publicUser(user);
+  }
+
+  @Post('profile')
+  @HttpCode(200)
+  @UseGuards(SessionGuard, OwnPinGuard)
+  async profile(@CurrentUser() user: User, @Body(new ZodPipe(profileSchema)) body: z.infer<typeof profileSchema>) {
+    await this.store.setProfile(user.id, body);
+    return publicUser({ ...user, profile: body });
+  }
 
   @Get('status')
   async status() {

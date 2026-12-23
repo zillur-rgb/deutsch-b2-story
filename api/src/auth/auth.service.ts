@@ -19,6 +19,7 @@ export const publicUser = (u: User) => ({
   username: u.username,
   role: u.role,
   mustChangePin: u.mustChangePin,
+  profile: u.profile,
 });
 
 @Injectable()
@@ -39,6 +40,22 @@ export class AuthService {
       username,
       pinHash: await hashPin(pin),
       role: 'admin',
+      mustChangePin: false,
+    });
+    if (!user) throw new ConflictException('username_taken');
+    return user;
+  }
+
+  /** A new learner signs up with the invite code the admin has set. */
+  async register(invite: string, username: string, password: string) {
+    const expected = await this.store.getSetting('inviteCode');
+    if (!expected || !timingSafeEqual(digest(invite.trim()), digest(expected))) {
+      throw new ForbiddenException('wrong_invite');
+    }
+    const user = await this.store.create({
+      username,
+      pinHash: await hashPin(password),
+      role: 'learner',
       mustChangePin: false,
     });
     if (!user) throw new ConflictException('username_taken');

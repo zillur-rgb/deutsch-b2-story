@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { EpisodeResult, NewUser, User, UsersStore, WordState } from './users.store.js';
+import { EpisodeResult, NewUser, Profile, User, UsersStore, WordState } from './users.store.js';
 
 export class MemoryUsersStore extends UsersStore {
   private readonly users = new Map<string, User>();
   private secret?: string;
+  private readonly settings = new Map<string, string>();
 
   async count() {
     return this.users.size;
@@ -30,6 +31,7 @@ export class MemoryUsersStore extends UsersStore {
       words: {},
       xp: 0,
       days: [],
+      profile: null,
     };
     this.users.set(user.id, user);
     return structuredClone(user);
@@ -58,6 +60,17 @@ export class MemoryUsersStore extends UsersStore {
     user.episodes[episodeId] = result;
     user.xp += xp;
     if (!user.days.includes(day)) user.days.push(day);
+  }
+  async setProfile(id: string, profile: Profile) {
+    const user = this.users.get(id);
+    if (user) user.profile = structuredClone(profile);
+  }
+  async getSetting(key: string) {
+    return this.settings.get(key) ?? null;
+  }
+  async setSetting(key: string, value: string | null) {
+    if (value === null) this.settings.delete(key);
+    else this.settings.set(key, value);
   }
   async saveWords(id: string, words: Record<string, WordState>) {
     const user = this.users.get(id);

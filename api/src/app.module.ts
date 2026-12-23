@@ -7,7 +7,7 @@ import { AdminGuard, OwnPinGuard, SessionGuard } from './auth/guards.js';
 import { SessionService } from './auth/session.service.js';
 import { HealthController } from './health.controller.js';
 import { ProgressController } from './progress/progress.controller.js';
-import { AdminController } from './users/admin.controller.js';
+import { AdminController, InviteController } from './users/admin.controller.js';
 
 @Module({})
 export class AppModule {
@@ -15,7 +15,7 @@ export class AppModule {
     return {
       module: AppModule,
       imports,
-      controllers: [AuthController, AudioController, AdminController, ProgressController, HealthController],
+      controllers: [AuthController, AudioController, AdminController, InviteController, ProgressController, HealthController],
       providers: [...stores, TtsService, AuthService, SessionService, SessionGuard, OwnPinGuard, AdminGuard],
     };
   }

@@ -10,6 +10,24 @@ export interface WordState {
   due: string;
 }
 
+/** Who the learner is in their own story. Everything but the basics is optional. */
+export interface Profile {
+  /** 'zillur' keeps the original story about Zillur, 'own' builds the learner's own. */
+  track: 'own' | 'zillur';
+  first: string;
+  last: string;
+  /** Herr, Frau or no title (name only). Decides word forms in German. */
+  form: 'm' | 'f' | 'd';
+  /** Profession pack id. */
+  job: string;
+  city?: string;
+  years?: number;
+  employer?: string;
+  education?: 'ausbildung' | 'studium' | 'schule' | 'none';
+  subject?: string;
+  country?: string;
+}
+
 export interface User {
   id: string;
   username: string;
@@ -25,6 +43,7 @@ export interface User {
   xp: number;
   /** Days (YYYY-MM-DD, learner's time zone) with a finished episode. */
   days: string[];
+  profile: Profile | null;
 }
 
 export type NewUser = Pick<User, 'username' | 'pinHash' | 'role' | 'mustChangePin'>;
@@ -45,6 +64,9 @@ export abstract class UsersStore {
   abstract setPin(id: string, pinHash: string, mustChangePin: boolean): Promise<User | null>;
   /** Stores the latest result, adds the XP and marks the day as active. */
   abstract saveEpisode(id: string, episodeId: string, result: EpisodeResult, xp: number, day: string): Promise<void>;
+  abstract setProfile(id: string, profile: Profile): Promise<void>;
+  abstract getSetting(key: string): Promise<string | null>;
+  abstract setSetting(key: string, value: string | null): Promise<void>;
   abstract saveWords(id: string, words: Record<string, WordState>): Promise<void>;
   /** Returns the session signing secret, creating it on first use. */
   abstract sessionSecret(candidate: string): Promise<string>;

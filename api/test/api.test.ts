@@ -71,6 +71,30 @@ describe('accounts', () => {
     await anna.get('/api/progress').expect(401);
   });
 
+  it('lets people sign up only with the invite code', async () => {
+    const neu = request.agent(http());
+    const body = { invite: 'family-2027', username: 'Rafi', password: 'sicher-lernen' };
+    await neu.post('/api/auth/register').send(body).expect(403); // no code set yet
+    await request(http()).post('/api/admin/invite').send({ code: 'family-2027' }).expect(401);
+    await boss.post('/api/admin/invite').send({ code: 'family-2027' }).expect(200);
+    expect((await boss.get('/api/admin/invite').expect(200)).body.code).toBe('family-2027');
+    await neu.post('/api/auth/register').send({ ...body, invite: 'wrong' }).expect(403);
+    await neu.post('/api/auth/register').send({ ...body, password: '12345678' }).expect(400);
+    const res = await neu.post('/api/auth/register').send(body).expect(201);
+    expect(res.body).toMatchObject({ username: 'rafi', role: 'learner', mustChangePin: false, profile: null });
+    await neu.post('/api/auth/register').send(body).expect(409);
+
+    const profile = { track: 'own', first: 'Rafi', last: 'Rahman', form: 'm', job: 'software', years: 4 };
+    await neu.post('/api/auth/profile').send({ ...profile, first: '<b>' }).expect(400);
+    await neu.post('/api/auth/profile').send({ ...profile, job: 'x' }).expect(400);
+    expect((await neu.post('/api/auth/profile').send(profile).expect(200)).body.profile).toMatchObject(profile);
+    expect((await neu.get('/api/auth/me').expect(200)).body.profile.job).toBe('software');
+
+    await request(http()).post('/api/auth/login').send({ username: 'rafi', pin: 'sicher-lernen' }).expect(200);
+    await boss.post('/api/admin/invite').send({ code: null }).expect(200);
+    await request(http()).post('/api/auth/register').send({ ...body, username: 'other' }).expect(403);
+  });
+
   it('locks an account after five wrong PINs', async () => {
     const login = (pin: string) => request(http()).post('/api/auth/login').send({ username: 'anna', pin });
     for (let i = 0; i < 4; i++) await login('000001').expect(401);

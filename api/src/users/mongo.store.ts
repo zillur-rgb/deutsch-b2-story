@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
 // mongoose is CommonJS: only its default export is reliable from ES modules.
 import mongoose, { type Connection, type Model } from 'mongoose';
-import { EpisodeResult, NewUser, User, UsersStore, WordState } from './users.store.js';
+import { EpisodeResult, NewUser, Profile, User, UsersStore, WordState } from './users.store.js';
 
 const { isValidObjectId, Schema } = mongoose;
 
@@ -21,6 +21,7 @@ const userSchema = new Schema<UserDoc>(
     words: { type: Schema.Types.Mixed, default: {} },
     xp: { type: Number, default: 0 },
     days: { type: [String], default: [] },
+    profile: { type: Schema.Types.Mixed, default: null },
   },
   { timestamps: true, minimize: false },
 );
@@ -43,6 +44,7 @@ const toUser = (doc: UserDoc): User => ({
   words: doc.words ?? {},
   xp: doc.xp ?? 0,
   days: doc.days ?? [],
+  profile: doc.profile ?? null,
 });
 
 @Injectable()
@@ -114,6 +116,18 @@ export class MongoUsersStore extends UsersStore {
       { _id: id },
       { $set: { [`episodes.${episodeId}`]: result }, $inc: { xp }, $addToSet: { days: day } },
     );
+  }
+  async setProfile(id: string, profile: Profile) {
+    if (!isValidObjectId(id)) return;
+    await this.users.updateOne({ _id: id }, { $set: { profile } });
+  }
+  async getSetting(key: string) {
+    const doc = await this.settings.findOne({ key }).lean<{ value: string }>();
+    return doc?.value ?? null;
+  }
+  async setSetting(key: string, value: string | null) {
+    if (value === null) await this.settings.deleteOne({ key });
+    else await this.settings.updateOne({ key }, { $set: { value } }, { upsert: true });
   }
   async saveWords(id: string, words: Record<string, WordState>) {
     const set = Object.fromEntries(Object.entries(words).map(([k, v]) => [`words.${k}`, v]));
