@@ -3,7 +3,7 @@ import { courseFor, episodes as originalEpisodes, PACKS, wordById, words } from 
 import type { Episode } from '../src/content/types';
 
 // Every story a learner can get: the original, and each profession with each form of address.
-const variants: [string, Episode[]][] = [['original', originalEpisodes]];
+const variants: [string, Episode[]][] = [['original', courseFor(null).episodes]];
 for (const pack of PACKS)
   for (const form of ['m', 'f', 'd'] as const)
     for (const extra of [{}, { years: 1, employer: 'Siemens', city: 'Köln' }, { years: 0 }])

@@ -6,6 +6,7 @@ import { l3e1, l3e2, l3e3, l3e4 } from './lesson3a';
 import { l3e5, l3e6, l3test } from './lesson3b';
 import { ownLesson2, ownLesson3 } from './own/later';
 import { ownLesson1 } from './own/lesson1';
+import { ownLesson4 } from './own/lesson4';
 import { makePersona, type Profile } from './own/persona';
 import type { Episode, Lesson, Text3 } from './types';
 
@@ -43,7 +44,7 @@ export const lessons: Lesson[] = [
 ];
 
 /** Lessons of the story that are not written yet. */
-export const upcoming = ['Stellenangebote und Bewerbungen', 'Im Gespräch mit Kollegen', 'Kontakte mit Kunden'];
+export const upcoming = ['Im Gespräch mit Kollegen', 'Kontakte mit Kunden'];
 
 export const episodes: Episode[] = lessons.flatMap((l) => l.episodes);
 export const episodeById = new Map(episodes.map((e) => [e.id, e]));
@@ -54,13 +55,28 @@ export interface Course {
   upcoming: string[];
 }
 
-const original: Course = { lessons, episodes, upcoming };
+/** Zillur in the original story, for lessons written as templates. */
+const zillur = makePersona({
+  track: 'zillur',
+  first: 'Zillur',
+  last: 'Rahman',
+  form: 'm',
+  job: 'it-admin',
+  city: 'Dortmund',
+  years: 3,
+  employer: 'lingoking',
+  education: 'studium',
+  subject: 'Computer Science and Engineering',
+  country: 'Bangladesch',
+});
+const originalLessons = [...lessons, ownLesson4(zillur)];
+const original: Course = { lessons: originalLessons, episodes: originalLessons.flatMap((l) => l.episodes), upcoming };
 
 /** The original story about Zillur, or the learner's own story built from their profile. */
 export function courseFor(profile: Profile | null | undefined): Course {
   if (!profile || profile.track === 'zillur') return original;
   const persona = makePersona(profile);
-  const own = [ownLesson1(persona), ownLesson2(persona), ownLesson3(persona)];
+  const own = [ownLesson1(persona), ownLesson2(persona), ownLesson3(persona), ownLesson4(persona)];
   return { lessons: own, episodes: own.flatMap((l) => l.episodes), upcoming };
 }
 

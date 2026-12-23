@@ -157,7 +157,7 @@ function educationPast(p: Profile, pack: Pack, job: string): Sentence {
 
 export function makePersona(p: Profile): Persona {
   const pack = PACKS.find((x) => x.id === p.job) ?? PACKS[0];
-  const name = CAST.includes(p.first) ? `${p.first} ${p.last.charAt(0)}.` : p.first;
+  const name = p.track !== 'zillur' && CAST.includes(p.first) ? `${p.first} ${p.last.charAt(0)}.` : p.first;
   const g = p.form;
   const job = g === 'm' ? pack.noun.m : g === 'f' ? pack.noun.f : pack.noun.d;
   // Grammatical gender of the job noun: the d form has its own.

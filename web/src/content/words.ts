@@ -111,6 +111,27 @@ const rows: Row[] = [
   ['kueche', 'die', 'Küche', 'die Küchen', 'kitchen', 'রান্নাঘর', 'Die Küche ist sehr groß.'],
   ['lagerist', 'der', 'Lagerist', 'die Lageristen', 'warehouse worker', 'গুদামকর্মী', 'Der Lagerist nimmt die Lieferung an.'],
   ['lieferung', 'die', 'Lieferung', 'die Lieferungen', 'delivery', 'ডেলিভারি, চালান', 'Die Lieferung kommt um zehn Uhr.'],
+  // Lektion 4: Stellenangebote und Bewerbungen
+  ['anforderung', 'die', 'Anforderung', 'die Anforderungen', 'requirement', 'যোগ্যতার শর্ত', 'Ich erfülle alle Anforderungen der Stelle.'],
+  ['stellenanzeige', 'die', 'Stellenanzeige', 'die Stellenanzeigen', 'job advertisement', 'চাকরির বিজ্ঞাপন', 'Ich beziehe mich auf Ihre Stellenanzeige.'],
+  ['sich-bewerben', '', 'sich bewerben um', '', 'to apply for', 'আবেদন করা', 'Ich bewerbe mich um die Stelle als Köchin.'],
+  ['sich-wenden', '', 'sich wenden an', '', 'to contact, to turn to', 'যোগাযোগ করা', 'Wenden Sie sich bitte an Herrn Brandt.'],
+  ['sich-beziehen', '', 'sich beziehen auf', '', 'to refer to', 'উল্লেখ করা', 'Ich beziehe mich auf Ihre Anzeige vom Samstag.'],
+  ['anschreiben', 'das', 'Anschreiben', 'die Anschreiben', 'cover letter', 'আবেদনপত্র (কভার লেটার)', 'Das Anschreiben sollte nicht zu lang sein.'],
+  ['ehrenamt', 'das', 'Ehrenamt', 'die Ehrenämter', 'voluntary work', 'স্বেচ্ছাসেবী কাজ', 'Im Ehrenamt helfe ich neuen Nachbarn.'],
+  ['vorstellungsgespraech', 'das', 'Vorstellungsgespräch', 'die Vorstellungsgespräche', 'job interview', 'চাকরির ইন্টারভিউ', 'Morgen habe ich ein Vorstellungsgespräch.'],
+  ['gehaltsvorstellung', 'die', 'Gehaltsvorstellung', 'die Gehaltsvorstellungen', 'salary expectation', 'প্রত্যাশিত বেতন', 'Wie sind Ihre Gehaltsvorstellungen?'],
+  ['herausforderung', 'die', 'Herausforderung', 'die Herausforderungen', 'challenge', 'চ্যালেঞ্জ', 'Das war eine große Herausforderung für mich.'],
+  ['eine-stelle-antreten', '', 'eine Stelle antreten', '', 'to start a job', 'চাকরিতে যোগ দেওয়া', 'Ich kann die Stelle am 1. Juli antreten.'],
+  ['zusage', 'die', 'Zusage', 'die Zusagen', 'acceptance, job offer', 'সম্মতি, চাকরির প্রস্তাব', 'Ich habe die Zusage bekommen!'],
+  ['absage', 'die', 'Absage', 'die Absagen', 'rejection', 'প্রত্যাখ্যান', 'Leider habe ich eine Absage bekommen.'],
+  ['arbeitsvertrag', 'der', 'Arbeitsvertrag', 'die Arbeitsverträge', 'employment contract', 'চাকরির চুক্তি', 'Ich unterschreibe den Arbeitsvertrag.'],
+  ['probezeit', 'die', 'Probezeit', 'die Probezeiten', 'probation period', 'পরীক্ষামূলক সময়', 'Die Probezeit dauert sechs Monate.'],
+  ['kuendigungsfrist', 'die', 'Kündigungsfrist', 'die Kündigungsfristen', 'notice period', 'চাকরি ছাড়ার নোটিশের সময়', 'Die Kündigungsfrist beträgt vier Wochen.'],
+  ['ueberstunde', 'die', 'Überstunde', 'die Überstunden', 'overtime hour', 'অতিরিক্ত কাজের ঘণ্টা', 'Überstunden werden extra bezahlt.'],
+  ['krankschreibung', 'die', 'Krankschreibung', 'die Krankschreibungen', "doctor's sick note", 'অসুস্থতার সনদ', 'Ab dem vierten Tag brauche ich eine Krankschreibung.'],
+  ['gehalt', 'das', 'Gehalt', 'die Gehälter', 'salary', 'বেতন', 'Das Gehalt kommt am Ende des Monats.'],
+  ['verschwiegenheitspflicht', 'die', 'Verschwiegenheitspflicht', '', 'duty of confidentiality', 'গোপনীয়তা রক্ষার দায়িত্ব', 'Für Betriebsgeheimnisse gilt die Verschwiegenheitspflicht.'],
 ];
 
 export const words: Word[] = rows.map(([id, article, de, plural, en, bn, example]) => ({
