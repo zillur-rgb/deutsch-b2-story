@@ -77,10 +77,12 @@ describe('checking a sentence', () => {
   });
   it.each([
     'Ich helfe meine Mutter.', 'Ich interessiere mich an Computer.', 'Ich brauche ein Termin.', 'Ich möchte arbeite in Berlin.', 'Ich warte für den Bus.',
-    'Wir suchen ein neuer Mitarbeiter.', 'Ich habe Anspruch für Urlaub.', 'Er dankt den Mann.', 'Ich bewerbe mich für die Stelle.',
+    'Wir suchen ein neuer Mitarbeiter.', 'Ich habe Anspruch für Urlaub.', 'Er dankt den Mann.', 'Meine Kollegin ist sehr nette.', 'Ich habe gekauft ein Auto.', 'Die Kinder spielt im Garten.', 'Ich bin arbeiten in Dortmund.',
+    'Er fragt mir nach der Adresse.', 'Ich weiß nicht, wo ist der Bahnhof.', 'Mein Chef hat mich eine E-Mail geschickt.', 'Sie hat mich gestern geholfen.', 'Ich bewerbe mich für die Stelle.',
   ])('finds the mistake in "%s"', (s) => expect(learnerFindings(s)).toHaveLength(1));
   it.each([
-    'Ich helfe meiner Mutter.', 'Ich helfe den Kindern.', 'Ich helfe meinen Eltern gern.', 'Heute hilft die Mutter.', 'Ich interessiere mich für Computer.', 'Ich brauche einen Termin.',
+    'Ich bin sehr müde.', 'Er hat mich zum Arzt geschickt.', 'Das ist eine sehr nette Kollegin.', 'Sie ist sehr nett und hilft mir.', 'Ich weiß nicht, wo der Bahnhof ist.', 'Er hat gesagt, dass die Kinder spielen.',
+    'Die Mitarbeiter sind nett.', 'Wer ist das? Ich frage dich.', 'Ich habe das Auto gekauft und bin gefahren.', 'Er ruft mir ein Taxi.', 'Ich helfe meiner Mutter.', 'Ich helfe den Kindern.', 'Ich helfe meinen Eltern gern.', 'Heute hilft die Mutter.', 'Ich interessiere mich für Computer.', 'Ich brauche einen Termin.',
     'Ein Termin ist frei.', 'Das ist ein Termin.', 'Ich möchte in Berlin arbeiten.', 'Ich warte auf den Bus.', 'Ich habe ein Problem.', 'Wir suchen eine neue Mitarbeiterin.',
     'Ich kann heute nicht kommen, weil ich krank bin.', 'Ich danke Ihnen für die Hilfe.', 'Wir haben unser Ziel erreicht.', 'Ich will, dass du kommst.', 'Der Preis ist abhängig von der Größe.',
   ])('leaves "%s" alone', (s) => expect(learnerFindings(s)).toEqual([]));
