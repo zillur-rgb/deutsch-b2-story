@@ -4,6 +4,7 @@ import { l2e1, l2e2, l2e3, l2e4 } from './lesson2a';
 import { l2e5, l2e6, l2test } from './lesson2b';
 import { l3e1, l3e2, l3e3, l3e4 } from './lesson3a';
 import { l3e5, l3e6, l3test } from './lesson3b';
+import { ownLesson2, ownLesson3 } from './own/later';
 import { ownLesson1 } from './own/lesson1';
 import { makePersona, type Profile } from './own/persona';
 import type { Episode, Lesson } from './types';
@@ -58,12 +59,9 @@ const original: Course = { lessons, episodes, upcoming };
 /** The original story about Zillur, or the learner's own story built from their profile. */
 export function courseFor(profile: Profile | null | undefined): Course {
   if (!profile || profile.track === 'zillur') return original;
-  const own = [ownLesson1(makePersona(profile))];
-  return {
-    lessons: own,
-    episodes: own.flatMap((l) => l.episodes),
-    upcoming: ['Berufliche Ziele', 'Auf Jobsuche', ...upcoming],
-  };
+  const persona = makePersona(profile);
+  const own = [ownLesson1(persona), ownLesson2(persona), ownLesson3(persona)];
+  return { lessons: own, episodes: own.flatMap((l) => l.episodes), upcoming };
 }
 
 export { makePersona, type Profile };

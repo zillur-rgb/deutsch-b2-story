@@ -90,6 +90,11 @@ describe('helpers', () => {
     expect(lesson('m')).toContain('Suchen Sie einen Koch?');
     expect(lesson('d', 'pflege')).toContain('Ich bin Pflegefachkraft.');
     expect(lesson('m')).toContain('Ich bin Koch mit fünf Jahren Berufserfahrung.');
+    // No masculine job forms in a woman's story, in any lesson.
+    for (const pack of PACKS) {
+      const all = JSON.stringify(courseFor({ track: 'own', first: 'Mitu', last: 'Akter', form: 'f', job: pack.id }).episodes);
+      expect(all, pack.id).not.toMatch(new RegExp(`\\b(als|Ich bin) ${pack.noun.m}\\b`));
+    }
   });
 
   it('counts a streak that is still alive from yesterday', () => {
