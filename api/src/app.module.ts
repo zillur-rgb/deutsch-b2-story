@@ -1,6 +1,6 @@
 import { DynamicModule, Module, Provider, Type } from '@nestjs/common';
 import { AudioController } from './audio/audio.controller.js';
-import { PiperService } from './audio/piper.service.js';
+import { SpeechService } from './audio/speech.service.js';
 import { TtsService } from './audio/tts.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
@@ -17,7 +17,7 @@ export class AppModule {
       module: AppModule,
       imports,
       controllers: [AuthController, AudioController, AdminController, InviteController, ProgressController, HealthController],
-      providers: [...stores, TtsService, PiperService, AuthService, SessionService, SessionGuard, OwnPinGuard, AdminGuard],
+      providers: [...stores, TtsService, SpeechService, AuthService, SessionService, SessionGuard, OwnPinGuard, AdminGuard],
     };
   }
 }

@@ -4,7 +4,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AudioStore, MemoryAudioStore } from '../src/audio/audio.store.js';
-import { CAST, knownIds, shape, toMp3 } from '../src/audio/piper.service.js';
+import { CAST, duration, join16, noise, toMp3, trim } from '../src/audio/speech.service.js';
+import { speakable } from '../src/audio/speakable.js';
 import { VOICES } from '../src/audio/voices.js';
 import { AppModule } from '../src/app.module.js';
 import { setupApp } from '../src/setup-app.js';
@@ -116,7 +117,7 @@ describe('accounts', () => {
 describe('audio', () => {
   it('needs a session and a known voice, and says when natural voices are off', async () => {
     delete process.env.GEMINI_API_KEY;
-    process.env.PIPER = 'off';
+    process.env.SPEECH = 'off';
     expect((await request(http()).get('/api/audio/status').expect(200)).body).toEqual({ natural: false, engine: null });
     await request(http()).get('/api/audio?v=Kore&t=Hallo').expect(401);
     const me = request.agent(http());
@@ -125,13 +126,39 @@ describe('audio', () => {
     await me.get('/api/audio?v=Kore&t=Hallo').expect(503);
   });
 
-  it('has a speaker for every voice and skips sounds a small model does not know', () => {
+  it('has a speaker for every voice and joins pieces with pauses', () => {
     expect(Object.keys(CAST).sort()).toEqual([...VOICES].sort());
-    expect(knownIds([1, 0, 16, 0, 140, 0, 2], 130)).toEqual([1, 0, 16, 0, 2]);
-    expect(knownIds([1, 0, 16, 0, 140, 0, 2], 256)).toHaveLength(7);
-    const mp3 = toMp3(shape(Float32Array.from({ length: 16000 }, (_, i) => Math.sin(i / 10)), 16000, 1));
+    const tone = Float32Array.from({ length: 44100 }, (_, i) => (i > 8000 && i < 36000 ? Math.sin(i / 10) : 0));
+    expect(trim(tone).length).toBeLessThan(35000);
+    const one = join16([{ pcm: tone, pause: 0 }], 1);
+    const two = join16([{ pcm: tone, pause: 0.5 }, { pcm: tone, pause: 0 }], 1);
+    expect(two.length - 2 * one.length).toBeGreaterThan(10000);
+    const mp3 = toMp3(one);
     expect(mp3.length).toBeGreaterThan(3000);
     expect(mp3[0]).toBe(0xff);
+    expect([...noise(5, 7)]).toEqual([...noise(5, 7)]);
+    // A rushed phrase gets more time, a calm one stays as it is.
+    expect(duration(1, { text: 'Hier im Café um vier.', pause: 0, item: false }, 1)).toBeGreaterThan(1.3);
+    expect(duration(4, { text: 'Hier im Café um vier.', pause: 0, item: false }, 1)).toBe(4);
+  });
+
+  it.each([
+    ['du sprichst, der Herbst, die Pflanze', 'du sprichst.|der Herbst.|die Pflanze.'],
+    ['ein Buch – zwei Bücher', 'ein Buch.|zwei Bücher.'],
+    ['Ich kaufe Brot, Milch und Eier.', 'Ich kaufe Brot, Milch und Eier.'],
+    ['Super. Wo treffen wir uns?', 'Super.|Wo treffen wir uns?'],
+    ['Moment … dieses Kabel war lose. 😊', 'Moment,|dieses Kabel war lose.'],
+    ['Stühle (Plural)', 'Stühle.'],
+    ['Ich kann die Stelle am 1. Juli antreten.', 'Ich kann die Stelle am ersten Juli antreten.'],
+    ['24. Dezember', 'vierundzwanzigster Dezember.'],
+    ['Das macht 27,50 Euro.', 'Das macht siebenundzwanzig Euro fünfzig.'],
+    ['Um 10:30 Uhr und um 1 Uhr.', 'Um zehn Uhr dreißig und um ein Uhr.'],
+    ['Von 1998 bis 2019 in Raum 204.', 'Von neunzehnhundertachtundneunzig bis zweitausendneunzehn in Raum zweihundertvier.'],
+    ['Der Notruf ist 112.', 'Der Notruf ist eins eins zwei.'],
+    ['Wie hast du für B2 gelernt?', 'Wie hast du für Beh-zwei gelernt?'],
+    ['die Wohnung + die Tür = die Wohnungstür', 'die Wohnung plus die Tür.|die Wohnungstür.'],
+  ])('prepares "%s" for speaking', (text, pieces) => {
+    expect(speakable(text).map((p) => p.text).join('|')).toBe(pieces);
   });
 
   it('generates a clip once and serves it from the cache', async () => {

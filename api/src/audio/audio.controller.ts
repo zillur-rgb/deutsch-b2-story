@@ -16,13 +16,13 @@ import { z } from 'zod';
 import { OwnPinGuard, SessionGuard } from '../auth/guards.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import { AudioStore } from './audio.store.js';
-import { PiperService } from './piper.service.js';
+import { SpeechService } from './speech.service.js';
 import { TtsService, TtsUnavailable } from './tts.service.js';
 import { VOICES } from './voices.js';
 
 const querySchema = z.object({
   v: z.enum(VOICES),
-  t: z.string().trim().min(1).max(400),
+  t: z.string().trim().min(1).max(900),
 });
 
 /** New clips per server instance and day; a guard against runaway costs. */
@@ -37,12 +37,12 @@ export class AudioController {
   constructor(
     @Inject(AudioStore) private readonly store: AudioStore,
     @Inject(TtsService) private readonly tts: TtsService,
-    @Inject(PiperService) private readonly piper: PiperService,
+    @Inject(SpeechService) private readonly speech: SpeechService,
   ) {}
 
   @Get('status')
   async status() {
-    const engine = this.tts.configured ? 'gemini' : (await this.piper.available()) ? 'piper1' : null;
+    const engine = this.tts.configured ? 'gemini' : (await this.speech.available()) ? 'supertonic3' : null;
     return { natural: engine !== null, engine };
   }
 
@@ -59,7 +59,7 @@ export class AudioController {
   }
 
   private async clip(q: z.infer<typeof querySchema>, res: Response) {
-    const key = createHash('sha256').update(`${this.tts.configured ? '' : 'piper1\n'}${q.v}\n${q.t}`).digest('hex').slice(0, 40);
+    const key = createHash('sha256').update(`${this.tts.configured ? '' : 'supertonic3\n'}${q.v}\n${q.t}`).digest('hex').slice(0, 40);
     res.setHeader('cache-control', 'private, max-age=31536000, immutable');
     res.setHeader('etag', `"${key}"`);
     const cached = await this.store.get(key);
@@ -70,8 +70,8 @@ export class AudioController {
     if (this.made >= DAILY_LIMIT) throw new ServiceUnavailableException('tts_limit');
     try {
       this.made++;
-      if (!this.tts.configured && !(await this.piper.available())) throw new TtsUnavailable('no engine');
-      const wav = this.tts.configured ? await this.tts.speak(q.t, q.v) : await this.piper.speak(q.t, q.v);
+      if (!this.tts.configured && !(await this.speech.available())) throw new TtsUnavailable('no engine');
+      const wav = this.tts.configured ? await this.tts.speak(q.t, q.v) : await this.speech.speak(q.t, q.v);
       await this.store.put(key, { wav, voice: q.v, text: q.t });
       return soundFile(wav);
     } catch (error) {
@@ -83,6 +83,6 @@ export class AudioController {
   }
 }
 
-/** Gemini clips are WAV, Piper clips MP3. */
+/** Gemini clips are WAV, our own clips MP3. */
 const soundFile = (clip: Buffer) =>
   new StreamableFile(clip, { type: clip.toString('latin1', 0, 4) === 'RIFF' ? 'audio/wav' : 'audio/mpeg', length: clip.length });

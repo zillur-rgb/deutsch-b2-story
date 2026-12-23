@@ -174,7 +174,7 @@ export const ui = {
   sounds: t('Sound effects', 'সাউন্ড ইফেক্ট', 'Soundeffekte'),
   slowSpeech: t('Slower German voices', 'জার্মান কণ্ঠ ধীরে', 'Deutsche Stimmen langsamer'),
   listenFirst: t('Listen first: hide German text until it is played', 'আগে শুনুন: শোনার আগে জার্মান লেখা লুকানো', 'Erst hören: Text erst nach dem Anhören zeigen'),
-  voiceNatural: t('Natural voices are on.', 'স্বাভাবিক কণ্ঠ চালু আছে।', 'Natürliche Stimmen sind aktiv.'),
+  voiceNatural: t('Natural voices are on (AI voices: Supertonic 3).', 'স্বাভাবিক কণ্ঠ চালু আছে (AI কণ্ঠ: Supertonic 3)।', 'Natürliche Stimmen sind aktiv (KI-Stimmen: Supertonic 3).'),
   voiceDevice: t('Natural voices are not set up yet, so your device voice is used.', 'স্বাভাবিক কণ্ঠ এখনও চালু হয়নি, তাই ডিভাইসের কণ্ঠ ব্যবহার হচ্ছে।', 'Natürliche Stimmen sind noch nicht eingerichtet; die Gerätestimme wird genutzt.'),
   account: t('Account', 'অ্যাকাউন্ট', 'Konto'),
   progress: t('Progress', 'অগ্রগতি', 'Fortschritt'),

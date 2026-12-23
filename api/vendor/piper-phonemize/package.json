@@ -1,9 +1,0 @@
-{
-  "name": "piper-phonemize",
-  "version": "1.0.0",
-  "description": "German text to Piper phoneme ids: espeak-ng (GPL-3.0) as wasm from @diffusionstudio/piper-wasm, data trimmed to German",
-  "license": "GPL-3.0-or-later",
-  "private": true,
-  "main": "index.cjs",
-  "types": "index.d.ts"
-}
