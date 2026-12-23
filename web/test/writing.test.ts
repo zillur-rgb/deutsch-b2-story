@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { courseFor, wordById, words } from '../src/content';
 import { EXTRA, wordsOf } from '../src/content/b2/extra';
 import { basicIssues, readMatches } from '../src/lib/sentence';
+import { learnerFindings } from '../src/lib/learner-rules';
 import { gapOf, usesWord } from '../src/lib/word-forms';
 import { isOpen, nextUp, stateOf, testsOf } from '../src/lib/vocab-test';
 
@@ -73,6 +74,27 @@ describe('checking a sentence', () => {
     expect(messages('Heute ich schreibe den Antrag.')[0]).toMatch(/second/);
     expect(messages('Der Antrag fehlt, weil ich habe keine Zeit.')[0]).toMatch(/end/);
     expect(messages('Ich mag den Antrag nicht.', { seen: ['ich mag den Antrag nicht'] })).toHaveLength(1);
+  });
+  it.each([
+    'Ich helfe meine Mutter.', 'Ich interessiere mich an Computer.', 'Ich brauche ein Termin.', 'Ich möchte arbeite in Berlin.', 'Ich warte für den Bus.',
+    'Wir suchen ein neuer Mitarbeiter.', 'Ich habe Anspruch für Urlaub.', 'Er dankt den Mann.', 'Ich bewerbe mich für die Stelle.',
+  ])('finds the mistake in "%s"', (s) => expect(learnerFindings(s)).toHaveLength(1));
+  it.each([
+    'Ich helfe meiner Mutter.', 'Ich helfe den Kindern.', 'Ich helfe meinen Eltern gern.', 'Heute hilft die Mutter.', 'Ich interessiere mich für Computer.', 'Ich brauche einen Termin.',
+    'Ein Termin ist frei.', 'Das ist ein Termin.', 'Ich möchte in Berlin arbeiten.', 'Ich warte auf den Bus.', 'Ich habe ein Problem.', 'Wir suchen eine neue Mitarbeiterin.',
+    'Ich kann heute nicht kommen, weil ich krank bin.', 'Ich danke Ihnen für die Hilfe.', 'Wir haben unser Ziel erreicht.', 'Ich will, dass du kommst.', 'Der Preis ist abhängig von der Größe.',
+  ])('leaves "%s" alone', (s) => expect(learnerFindings(s)).toEqual([]));
+  it('finds nothing wrong in any German sentence of the course', () => {
+    const courses = [original, ...(['A1', 'A2'] as const).map((level) => courseFor({ track: 'own', level, first: 'Mitu', last: 'Akter', form: 'f', job: 'it-admin' }))];
+    const all = new Set(words.map((w) => w.example));
+    for (const e of courses.flatMap((c) => c.episodes))
+      for (const s of e.steps) {
+        if (s.kind === 'story') s.lines.forEach((l) => all.add(l.de));
+        if (s.kind === 'roleplay') s.turns.forEach((l) => all.add(l.de));
+        if (s.kind === 'write') (s.examples ?? [s.model]).forEach((x) => all.add(x));
+      }
+    const wrong = [...all].flatMap((text) => basicIssues(text, { minWords: 1 }).filter((i) => !i.hint && i.wrong).map((i) => `${i.wrong} | ${text}`));
+    expect(wrong).toEqual([]);
   });
   it('reads LanguageTool answers and accepts names', () => {
     const text = 'Zillur hat ein Antrag geschriben.';

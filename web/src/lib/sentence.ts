@@ -1,4 +1,5 @@
 import type { Text3, Word } from '@/content/types';
+import { learnerFindings } from './learner-rules';
 import { fold, tokens, usesWord } from './word-forms';
 
 /**
@@ -57,6 +58,7 @@ export function basicIssues(text: string, options: { word?: Word; minWords?: num
         wrong: `${late[1]} ${late[2]} ${late[3]} ${late[4]}`,
         message: t(`After “${late[1]}” the verb (“${late[3]}”) goes to the end.`, `"${late[1]}"-এর পরে verb ("${late[3]}") বাক্যের শেষে যায়।`, `Nach „${late[1]}“ steht das Verb („${late[3]}“) am Ende.`),
       });
+    issues.push(...learnerFindings(s));
     const second = SECOND.exec(s);
     if (second)
       issues.push({

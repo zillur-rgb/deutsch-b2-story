@@ -34,7 +34,9 @@ export async function checkText(text: string, options: Parameters<typeof basicIs
   try {
     let grammar = cache.get(key);
     if (!grammar) cache.set(key, (grammar = await grammarIssues(text, known)));
-    return { issues: [...basic, ...grammar], reached: true };
+    // Both may find the same mistake: show it once.
+    const twice = (g: Issue) => basic.some((b) => b.wrong && g.wrong && (b.wrong.includes(g.wrong) || g.wrong.includes(b.wrong)));
+    return { issues: [...basic, ...grammar.filter((g) => !twice(g))], reached: true };
   } catch {
     return { issues: basic, reached: false };
   }
