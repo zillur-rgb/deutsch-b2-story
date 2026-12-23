@@ -4,6 +4,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AudioStore, MemoryAudioStore } from '../src/audio/audio.store.js';
+import { CAST, knownIds, shape, toMp3 } from '../src/audio/piper.service.js';
+import { VOICES } from '../src/audio/voices.js';
 import { AppModule } from '../src/app.module.js';
 import { setupApp } from '../src/setup-app.js';
 import { MemoryUsersStore } from '../src/users/memory.store.js';
@@ -114,12 +116,22 @@ describe('accounts', () => {
 describe('audio', () => {
   it('needs a session and a known voice, and says when natural voices are off', async () => {
     delete process.env.GEMINI_API_KEY;
-    expect((await request(http()).get('/api/audio/status').expect(200)).body).toEqual({ natural: false });
+    process.env.PIPER = 'off';
+    expect((await request(http()).get('/api/audio/status').expect(200)).body).toEqual({ natural: false, engine: null });
     await request(http()).get('/api/audio?v=Kore&t=Hallo').expect(401);
     const me = request.agent(http());
     await me.post('/api/auth/login').send({ username: 'zillur', pin: '482915' }).expect(200);
     await me.get('/api/audio?v=Robot&t=Hallo').expect(400);
     await me.get('/api/audio?v=Kore&t=Hallo').expect(503);
+  });
+
+  it('has a speaker for every voice and skips sounds a small model does not know', () => {
+    expect(Object.keys(CAST).sort()).toEqual([...VOICES].sort());
+    expect(knownIds([1, 0, 16, 0, 140, 0, 2], 130)).toEqual([1, 0, 16, 0, 2]);
+    expect(knownIds([1, 0, 16, 0, 140, 0, 2], 256)).toHaveLength(7);
+    const mp3 = toMp3(shape(Float32Array.from({ length: 16000 }, (_, i) => Math.sin(i / 10)), 16000, 1));
+    expect(mp3.length).toBeGreaterThan(3000);
+    expect(mp3[0]).toBe(0xff);
   });
 
   it('generates a clip once and serves it from the cache', async () => {

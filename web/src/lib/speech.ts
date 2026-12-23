@@ -2,7 +2,6 @@
 
 import { getSettings } from './settings';
 import { getHero } from './hero';
-import { piperClip, piperOn } from './piper';
 
 /** Each character of the story speaks with their own natural voice. */
 const VOICES: Record<string, { voice: string; male: boolean }> = {
@@ -32,8 +31,11 @@ export function voiceOf(who?: string) {
   return VOICES[who ?? ''] ?? DEFAULT;
 }
 
+/** Which speech engine the server uses; part of the address so browsers don't keep old clips. */
+let engine = '';
+
 export const audioUrl = (text: string, who?: string) =>
-  `/api/audio?v=${voiceOf(who).voice}&t=${encodeURIComponent(text.trim())}`;
+  `/api/audio?v=${voiceOf(who).voice}&e=${engine}&t=${encodeURIComponent(text.trim())}`;
 
 let natural: Promise<boolean> | null = null;
 /** The answer of hasNaturalVoices() once it is known. */
@@ -42,7 +44,10 @@ let naturalNow: boolean | null = null;
 export function hasNaturalVoices() {
   natural ??= fetch('/api/audio/status')
     .then((r) => (r.ok ? r.json() : { natural: false }))
-    .then((s: { natural?: boolean }) => Boolean(s.natural))
+    .then((s: { natural?: boolean; engine?: string | null }) => {
+      engine = s.engine ?? '';
+      return Boolean(s.natural);
+    })
     .catch(() => false)
     .then((n) => (naturalNow = n));
   return natural;
@@ -88,6 +93,8 @@ export function unlockAudio() {
 
 if (typeof window !== 'undefined') {
   void hasNaturalVoices();
+  // Voices that an earlier version stored on the phone (about 130 MB) are no longer needed.
+  if ('caches' in window) void caches.delete('piper-voices-v1').catch(() => undefined);
   for (const ev of ['pointerdown', 'touchend', 'keydown'] as const)
     window.addEventListener(ev, unlockAudio, { capture: true, passive: true });
 }
@@ -145,17 +152,8 @@ async function speakOne(text: string, who: string | undefined, slow: boolean): P
       return;
     } catch {
       if (mine !== token) return;
-      failed.add(url); // the device voice takes over for this sentence
-    }
-  }
-  if (mine === token && piperOn()) {
-    try {
-      const clip = await piperClip(text, voiceOf(who).male, slow);
-      if (mine !== token) return;
-      await playClip(clip, 1, mine);
-      return;
-    } catch {
-      if (mine !== token) return; // otherwise the device voice takes over
+      failed.add(url); // the device voice takes over for this sentence, for a while
+      setTimeout(() => failed.delete(url), 20_000);
     }
   }
   if (mine === token) await deviceVoice(text, who, slow ? 0.75 : 0.92);
