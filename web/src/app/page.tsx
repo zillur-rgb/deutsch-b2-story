@@ -10,6 +10,7 @@ import { isDue } from '@/lib/review';
 import { words } from '@/content/words';
 import { resumePoint } from '@/lib/resume';
 import { streak, today } from '@/lib/streak';
+import { nextUp } from '@/lib/vocab-test';
 
 export default function Today() {
   const { tr, me, errorText, course } = useApp();
@@ -18,7 +19,7 @@ export default function Today() {
   const hour = new Date().getHours();
   const hello = hour < 11 ? ui.morning : hour < 18 ? ui.day : ui.evening;
   const done = progress?.episodes ?? {};
-  const current = episodes.find((e) => !done[e.id]);
+  const { episode: current, test } = nextUp(lessons, done);
   const finished = episodes.filter((e) => done[e.id]).length;
   const days = progress ? streak(progress.days) : 0;
   const goal = progress?.days.includes(today()) ?? false;
@@ -54,7 +55,9 @@ export default function Today() {
 
       <p className={`goal ${goal ? 'met' : ''}`}>{goal ? `✅ ${tr(ui.goalDone)}` : `🎯 ${tr(ui.goal)}`}</p>
 
-      {current ? (
+      {!progress && !error ? (
+        <p className="center muted">{tr(ui.loading)}</p>
+      ) : current ? (
         <Link href={`/episode/${current.id}`} className="hero">
           <div className="hero-art">
             <Scene id={current.art ?? 'fair'} />
@@ -72,6 +75,22 @@ export default function Today() {
             )}
             <span className="button primary">
               {resume ? `${tr(ui.continueAt)} ${resume.step}/${resume.of}` : tr(ui.continueStory)} →
+            </span>
+          </div>
+        </Link>
+      ) : test ? (
+        <Link href={`/test/${test.id}`} className="hero">
+          <div className="hero-art">
+            <Scene id="classroom" />
+          </div>
+          <div className="hero-text">
+            <small>
+              {tr(ui.lesson)} {test.lesson} · {tr(ui.vocabTest)}
+            </small>
+            <h2 lang="de">{test.episode.title}</h2>
+            <p>{tr(ui.vocabIntro)}</p>
+            <span className="button primary">
+              📝 {tr(ui.vocabTest)} ({test.words.length}) →
             </span>
           </div>
         </Link>

@@ -7,7 +7,7 @@ import { useApp } from './AppContext';
 
 /** Pages that take the whole screen, without the navigation bars. */
 export const isFocusPage = (path: string) =>
-  path.startsWith('/episode/') || (path.startsWith('/practice/') && path !== '/practice/') || path === '/words/review';
+  path.startsWith('/episode/') || (path.startsWith('/practice/') && path !== '/practice/') || path === '/words/review' || path.startsWith('/test/');
 
 export function Header() {
   const { lang, setLang, me } = useApp();

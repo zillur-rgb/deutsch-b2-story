@@ -58,8 +58,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Sends the visitor to the page that matches their sign-in state.
   const OPEN = ['/login', '/register'];
+  const PUBLIC = '/check'; // works for everyone, signed in or not
   const target = !checked
     ? null
+    : pathname === PUBLIC
+      ? null
     : !me
       ? OPEN.includes(pathname)
         ? null

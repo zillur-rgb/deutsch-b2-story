@@ -3,6 +3,7 @@
 import { heroName } from '@/lib/hero';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { wordById } from '@/content/words';
 import { SCORED, type Step, type Text3 } from '@/content/types';
 import { api } from '@/lib/api';
 import { ui } from '@/lib/i18n';
@@ -46,6 +47,10 @@ function StepView({ step }: { step: Step }) {
       return <S.SpeakStep step={step} />;
     case 'write':
       return <S.WriteStep step={step} />;
+    case 'meanings':
+      return <S.MeaningsStep step={step} />;
+    case 'recall':
+      return <S.RecallStep step={step} />;
   }
 }
 
@@ -65,6 +70,8 @@ function sentences(step: Step | undefined): { text: string; who?: string }[] {
       return [{ text: step.line.de, who: step.line.who }];
     case 'build':
       return step.listen ? [{ text: step.answer.join(' '), who: step.listen.who }] : [];
+    case 'recall':
+      return [{ text: wordById.get(step.id)!.example }];
     default:
       return [];
   }
@@ -77,10 +84,12 @@ export interface PlayerProps {
   /** Saves the result under this episode id. */
   episodeId?: string;
   nextHref?: string;
+  /** The vocabulary test about this episode. */
+  testHref?: string;
   book?: Text3;
 }
 
-export function Player({ title, steps, exitHref, episodeId, nextHref, book }: PlayerProps) {
+export function Player({ title, steps, exitHref, episodeId, nextHref, testHref, book }: PlayerProps) {
   const { tr, me } = useApp();
   const user = me?.username;
   const [queue, setQueue] = useState(() => steps.map((_, i) => i));
@@ -199,6 +208,7 @@ export function Player({ title, steps, exitHref, episodeId, nextHref, book }: Pl
         xp={xp + XP_FINISH}
         episodeId={episodeId}
         nextHref={nextHref}
+        testHref={testHref}
         exitHref={exitHref}
         book={book}
       />
@@ -269,6 +279,7 @@ function Finish({
   xp,
   episodeId,
   nextHref,
+  testHref,
   exitHref,
   book,
 }: {
@@ -278,6 +289,7 @@ function Finish({
   xp: number;
   episodeId?: string;
   nextHref?: string;
+  testHref?: string;
   exitHref: string;
   book?: Text3;
 }) {
@@ -335,8 +347,13 @@ function Finish({
         </p>
       )}
       <div className="stack">
+        {testHref && (
+          <Link className="button primary" href={testHref}>
+            📝 {tr(ui.vocabTest)} →
+          </Link>
+        )}
         {nextHref && (
-          <Link className="button primary" href={nextHref}>
+          <Link className={`button ${testHref ? 'ghost' : 'primary'}`} href={nextHref}>
             {tr(ui.next)} →
           </Link>
         )}
@@ -348,7 +365,7 @@ function Finish({
   );
 }
 
-function Confetti() {
+export function Confetti() {
   const bits = useMemo(
     () =>
       Array.from({ length: 36 }, (_, i) => ({

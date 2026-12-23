@@ -10,6 +10,7 @@ const GAMES = [
   { href: '/practice/listen', icon: '🎧', title: ui.listenTrain, sub: ui.listenTrainSub, tone: 'cream' },
   { href: '/practice/speak', icon: '🎙️', title: ui.speakTrain, sub: ui.speakTrainSub, tone: 'lilac' },
   { href: '/practice/dictate', icon: '✍️', title: ui.dictTrain, sub: ui.dictTrainSub, tone: 'sky' },
+  { href: '/check', icon: '🔎', title: ui.sentenceCheck, sub: ui.sentenceCheckSub, tone: 'green' },
 ];
 
 export default function Practice() {

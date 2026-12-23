@@ -9,6 +9,8 @@ import { optionOrder, shuffled } from '@/lib/shuffle';
 import { sfx } from '@/lib/sfx';
 import { say, sayAll, stopSpeaking } from '@/lib/speech';
 import { closeEnough } from '@/lib/streak';
+import { gapOf } from '@/lib/word-forms';
+import { TextCheck, Umlauts } from './check';
 import { Scene } from '../Art';
 import { useApp } from '../AppContext';
 import { Bubble, PlayButton, Tiles, revealAbove, useAutoPlay, useCtl } from './kit';
@@ -804,6 +806,87 @@ export function SpeakStep({ step }: { step: Of<'speak'> }) {
   );
 }
 
+/** New words and their meanings, in the learner's language. */
+export function MeaningsStep({ step }: { step: Of<'meanings'> }) {
+  const { lang } = useApp();
+  const match = useMemo(
+    (): Of<'match'> => ({
+      kind: 'match',
+      prompt: ui.meaningsTitle,
+      pairs: step.ids.map((id) => {
+        const w = wordById.get(id)!;
+        return [w.article ? `${w.article} ${w.de}` : w.de, lang === 'bn' ? w.bn : w.en];
+      }),
+    }),
+    [step, lang],
+  );
+  return <MatchStep step={match} />;
+}
+
+/** Type the missing word of an example sentence. */
+export function RecallStep({ step }: { step: Of<'recall'> }) {
+  const { lang, tr } = useApp();
+  const ctl = useCtl();
+  const w = wordById.get(step.id)!;
+  const gap = useMemo(() => gapOf(w)!, [w]);
+  const [text, setText] = useState('');
+  const [locked, setLocked] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    ctl.setAction(
+      locked
+        ? null
+        : {
+            label: tr(ui.check),
+            disabled: !text.trim(),
+            onClick: () => {
+              setLocked(true);
+              const verdict = closeEnough(text, gap.answer);
+              ctl.complete({
+                correct: verdict !== 'wrong',
+                note: `${verdict === 'close' ? `${tr(ui.almost)} ` : ''}${gap.answer} = ${lang === 'bn' ? w.bn : w.en}`,
+                solution: { text: w.example },
+              });
+            },
+          },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, locked, tr]);
+  return (
+    <div className="stack">
+      <p className="muted">✏️ {tr(ui.recallTitle)}</p>
+      <h2 lang="de" className="question">
+        {gap.before}
+        <span className="gap">
+          {gap.answer[0]}
+          {'＿'.repeat(Math.min(6, Math.max(2, Math.round(gap.answer.length / 2))))}
+        </span>
+        {gap.after}
+      </h2>
+      <p>💬 {lang === 'bn' ? w.bn : w.en}</p>
+      <input
+        ref={input}
+        lang="de"
+        value={text}
+        disabled={locked}
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        placeholder={`${gap.answer[0]}…`}
+        aria-label={tr(ui.recallTitle)}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <Umlauts
+        disabled={locked}
+        onPick={(ch) => {
+          setText((v) => v + ch);
+          input.current?.focus();
+        }}
+      />
+    </div>
+  );
+}
+
 export function WriteStep({ step }: { step: Of<'write'> }) {
   const { tr } = useApp();
   const [text, setText] = useState('');
@@ -812,6 +895,7 @@ export function WriteStep({ step }: { step: Of<'write'> }) {
     <div className="stack">
       <h2>✍️ {tr(step.task)}</h2>
       <textarea lang="de" rows={5} value={text} placeholder={tr(ui.yourText)} onChange={(e) => setText(e.target.value)} />
+      <TextCheck text={text} />
       <ul className="checklist">
         {step.checklist.map((item) => (
           <li key={item.en}>
@@ -821,13 +905,22 @@ export function WriteStep({ step }: { step: Of<'write'> }) {
           </li>
         ))}
       </ul>
-      {open ? (
+      {open && step.examples ? (
+        <div>
+          <p className="muted">{tr(ui.compare)}</p>
+          {step.examples.map((x) => (
+            <div key={x} className="example" lang="de">
+              <PlayButton text={x} who={heroName()} /> {x}
+            </div>
+          ))}
+        </div>
+      ) : open ? (
         <div className="example" lang="de">
           <PlayButton text={step.model} who={heroName()} /> {step.model}
         </div>
       ) : (
         <button type="button" className="ghost" onClick={() => setOpen(true)}>
-          {tr(ui.model)}
+          {tr(step.examples ? ui.showExamples : ui.model)}
         </button>
       )}
     </div>
