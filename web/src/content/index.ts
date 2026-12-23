@@ -7,7 +7,7 @@ import { l3e5, l3e6, l3test } from './lesson3b';
 import { ownLesson2, ownLesson3 } from './own/later';
 import { ownLesson1 } from './own/lesson1';
 import { makePersona, type Profile } from './own/persona';
-import type { Episode, Lesson } from './types';
+import type { Episode, Lesson, Text3 } from './types';
 
 export const lessons: Lesson[] = [
   {
@@ -65,6 +65,16 @@ export function courseFor(profile: Profile | null | undefined): Course {
 }
 
 export { makePersona, type Profile };
+export type { Level } from './own/persona';
+
+/** The course levels. Only levels with lessons can be chosen. */
+export const LEVELS: { id: 'A1' | 'A2' | 'B1' | 'B2'; ready: boolean; about: Text3 }[] = [
+  { id: 'A1', ready: false, about: { en: 'Beginner: everyday life and culture', bn: 'শুরু: দৈনন্দিন জীবন ও সংস্কৃতি', de: 'Anfänger: Alltag und Kultur' } },
+  { id: 'A2', ready: false, about: { en: 'Basics: everyday life and culture', bn: 'ভিত্তি: দৈনন্দিন জীবন ও সংস্কৃতি', de: 'Grundlagen: Alltag und Kultur' } },
+  { id: 'B1', ready: false, about: { en: 'Everyday life and first steps at work', bn: 'দৈনন্দিন জীবন ও কাজের প্রথম ধাপ', de: 'Alltag und erste Schritte im Beruf' } },
+  { id: 'B2', ready: true, about: { en: 'German for work (Deutsch-Test für den Beruf)', bn: 'কাজের জন্য জার্মান (Deutsch-Test für den Beruf)', de: 'Deutsch für den Beruf (DTB B2)' } },
+];
+export const levelOf = (profile: Profile | null | undefined) => profile?.level ?? 'B2';
 export { PACKS } from './own/packs';
 export * from './types';
 export * from './words';

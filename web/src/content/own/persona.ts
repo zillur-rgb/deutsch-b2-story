@@ -2,9 +2,12 @@ import type { Sentence, Text3 } from '../types';
 import { CAST } from '@/lib/hero';
 import { PACKS, type Pack } from './packs';
 
+export type Level = 'A1' | 'A2' | 'B1' | 'B2';
+
 /** What the learner told us about themselves (see the API's profile schema). */
 export interface Profile {
   track: 'own' | 'zillur';
+  level?: Level;
   first: string;
   last: string;
   form: 'm' | 'f' | 'd';

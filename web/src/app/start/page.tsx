@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useApp } from '@/components/AppContext';
-import { PACKS, type Profile } from '@/content';
+import { LEVELS, PACKS, type Level, type Profile } from '@/content';
 import { api, type Me } from '@/lib/api';
 import { ui } from '@/lib/i18n';
 
@@ -13,6 +13,7 @@ export default function Start() {
   const old = me?.profile;
   const [form, setForm] = useState<Profile['form']>(old?.form ?? 'm');
   const [job, setJob] = useState(old?.job ?? '');
+  const [level, setLevel] = useState<Level>(old?.level ?? 'B2');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -36,6 +37,7 @@ export default function Start() {
     const years = text('years');
     void send({
       track: 'own',
+      level,
       first: text('first') ?? '',
       last: text('last') ?? '',
       form,
@@ -70,6 +72,25 @@ export default function Start() {
             <input name="last" defaultValue={old?.last} maxLength={40} autoComplete="family-name" required />
           </label>
         </div>
+
+        <fieldset className="pick">
+          <legend>{tr(ui.levelQ)}</legend>
+          <div className="level-grid">
+            {LEVELS.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                className={`job level${level === l.id ? ' on' : ''}`}
+                aria-pressed={level === l.id}
+                disabled={!l.ready}
+                onClick={() => setLevel(l.id)}
+              >
+                <b>{l.id}</b>
+                <small>{l.ready ? tr(l.about) : `${tr(l.about)} · ${tr(ui.comingSoon)}`}</small>
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
         <fieldset className="pick">
           <legend>{tr(ui.address)}</legend>
@@ -144,6 +165,7 @@ export default function Start() {
             const d = new FormData(f);
             void send({
               track: 'zillur',
+              level: 'B2',
               first: String(d.get('first') || 'Zillur'),
               last: String(d.get('last') || 'Rahman'),
               form,

@@ -15,6 +15,7 @@ const optional = (max: number) =>
 
 export const profileSchema = z.object({
   track: z.enum(['own', 'zillur']),
+  level: z.enum(['A1', 'A2', 'B1', 'B2']).optional(),
   first: text(30).pipe(z.string().min(1)),
   last: text(40).pipe(z.string().min(1)),
   form: z.enum(['m', 'f', 'd']),

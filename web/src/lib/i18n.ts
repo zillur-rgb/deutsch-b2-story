@@ -48,6 +48,8 @@ export const ui = {
   eduUni: t('University', 'বিশ্ববিদ্যালয়', 'Studium'),
   subject: t('Subject or training (in German if you can)', 'বিষয় বা প্রশিক্ষণ (পারলে জার্মানে)', 'Fach oder Ausbildungsberuf'),
   country: t('Country', 'দেশ', 'Land'),
+  levelQ: t('Which level do you want to learn?', 'কোন লেভেল শিখতে চান?', 'Welches Niveau möchten Sie lernen?'),
+  comingSoon: t('coming soon', 'শিগগিরই আসছে', 'bald'),
   startStory: t('Start my story', 'আমার গল্প শুরু করুন', 'Meine Geschichte starten'),
   zillurTrack: t("Use Zillur's original story instead (all lessons, about IT)", 'এর বদলে Zillur-এর মূল গল্প নিন (সব পাঠ, IT নিয়ে)', 'Stattdessen Zillurs Originalgeschichte (alle Lektionen, IT)'),
   editStory: t('Change my story', 'আমার গল্প বদলান', 'Meine Geschichte ändern'),

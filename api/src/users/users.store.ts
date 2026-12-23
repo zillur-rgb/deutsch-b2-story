@@ -14,6 +14,8 @@ export interface WordState {
 export interface Profile {
   /** 'zillur' keeps the original story about Zillur, 'own' builds the learner's own. */
   track: 'own' | 'zillur';
+  /** Course level; B2 when missing. */
+  level?: 'A1' | 'A2' | 'B1' | 'B2';
   first: string;
   last: string;
   /** Herr, Frau or no title (name only). Decides word forms in German. */

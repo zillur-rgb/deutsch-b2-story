@@ -298,3 +298,8 @@ button.chip, button.job { background: var(--card); color: var(--ink); }
 button.chip.on, button.job.on { border-color: var(--green-2); background: var(--ok-bg); box-shadow: inset 0 0 0 1px var(--green-2); }
 button.chip.on::before, button.job.on::after { content: '✓'; font-weight: 800; color: var(--green-2); }
 button.job.on::after { margin-left: auto; }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+button.level { flex-direction: column; align-items: flex-start; gap: 2px; }
+button.level b { font-size: 1.3rem; }
+button.level small { font-weight: 500; color: var(--muted); line-height: 1.3; }
+.level-chip { background: var(--green); color: var(--accent-ink); font-weight: 800; border-radius: 99px; padding: 4px 14px; }

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Scene } from '@/components/Art';
+import { levelOf } from '@/content';
 import { useApp } from '@/components/AppContext';
 import { ui } from '@/lib/i18n';
 import { useProgress } from '@/lib/progress';
@@ -15,6 +16,12 @@ export default function Lessons() {
   return (
     <main className="page">
       {error ? <p className="error">{errorText(error)}</p> : null}
+      <div className="row">
+        <span className="level-chip">{levelOf(me?.profile)}</span>
+        <Link href="/start" className="muted">
+          {tr(ui.editStory)}
+        </Link>
+      </div>
       {lessons.map((lesson) => {
         const firstOpen = lesson.episodes.findIndex((e) => !done[e.id]);
         return (
