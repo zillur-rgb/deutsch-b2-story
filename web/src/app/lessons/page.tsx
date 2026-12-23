@@ -62,14 +62,18 @@ export default function Lessons() {
           </section>
         );
       })}
-      <h2 className="section">{tr(ui.soon)}</h2>
-      <ul className="soon" lang="de">
-        {upcoming.map((title, i) => (
-          <li key={title}>
-            <span>🔒</span> Lektion {i + lessons.length + 1}: {title}
-          </li>
-        ))}
-      </ul>
+      {upcoming.length > 0 && (
+        <>
+          <h2 className="section">{tr(ui.soon)}</h2>
+          <ul className="soon" lang="de">
+            {upcoming.map((title, i) => (
+              <li key={title}>
+                <span>🔒</span> Lektion {i + lessons.length + 1}: {title}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </main>
   );
 }
