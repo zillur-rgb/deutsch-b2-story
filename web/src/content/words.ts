@@ -1,5 +1,6 @@
 import { a1Rows } from './a1/words';
 import { a2Rows } from './a2/words';
+import { b2Rows } from './b2/words';
 import type { Word } from './types';
 
 type Row = [string, Word['article'] | '', string, string, string, string, string];
@@ -136,7 +137,7 @@ const rows: Row[] = [
   ['verschwiegenheitspflicht', 'die', 'Verschwiegenheitspflicht', '', 'duty of confidentiality', 'গোপনীয়তা রক্ষার দায়িত্ব', 'Für Betriebsgeheimnisse gilt die Verschwiegenheitspflicht.'],
 ];
 
-export const words: Word[] = [...rows, ...a1Rows, ...a2Rows].map(([id, article, de, plural, en, bn, example]) => ({
+export const words: Word[] = [...rows, ...a1Rows, ...a2Rows, ...b2Rows].map(([id, article, de, plural, en, bn, example]) => ({
   id,
   article: article || undefined,
   de,

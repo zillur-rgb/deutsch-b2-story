@@ -59,10 +59,15 @@ export type Step =
   | { kind: 'dictate'; line: Line }
   /** Say a sentence aloud; the browser listens. */
   | { kind: 'speak'; line: Line }
-  | { kind: 'write'; task: Text3; model: string; checklist: Text3[] };
+  /** Free writing. `examples` are single sentences to compare with. */
+  | { kind: 'write'; task: Text3; model: string; checklist: Text3[]; examples?: string[] }
+  /** Match new words with their meaning in the learner's language. */
+  | { kind: 'meanings'; ids: string[] }
+  /** Type the word that is missing in its example sentence. */
+  | { kind: 'recall'; id: string };
 
 export type StepKind = Step['kind'];
-export const SCORED: StepKind[] = ['choice', 'listen', 'build', 'match', 'roleplay', 'dictate'];
+export const SCORED: StepKind[] = ['choice', 'listen', 'build', 'match', 'roleplay', 'dictate', 'meanings', 'recall'];
 
 export interface Episode {
   id: string;
@@ -79,4 +84,6 @@ export interface Lesson {
   title: string;
   summary: Text3;
   episodes: Episode[];
+  /** The words must be passed in a test before the next lesson opens. */
+  vocabTest?: boolean;
 }

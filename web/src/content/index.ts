@@ -6,6 +6,7 @@ import { l3e1, l3e2, l3e3, l3e4 } from './lesson3a';
 import { l3e5, l3e6, l3test } from './lesson3b';
 import { a1Lessons, a1Upcoming } from './a1';
 import { a2Lessons } from './a2';
+import { enrich } from './b2/extra';
 import { ownLesson2, ownLesson3 } from './own/later';
 import { ownLesson1 } from './own/lesson1';
 import { ownLesson4 } from './own/lesson4';
@@ -71,7 +72,7 @@ const zillur = makePersona({
   subject: 'Computer Science and Engineering',
   country: 'Bangladesch',
 });
-const originalLessons = [...lessons, ownLesson4(zillur)];
+const originalLessons = [...lessons, ownLesson4(zillur)].map(enrich);
 const original: Course = { lessons: originalLessons, episodes: originalLessons.flatMap((l) => l.episodes), upcoming };
 
 /** The original story about Zillur, or the learner's own story built from their profile. */
@@ -84,7 +85,7 @@ export function courseFor(profile: Profile | null | undefined): Course {
   }
   if (!profile || profile.track === 'zillur') return original;
   const persona = makePersona(profile);
-  const own = [ownLesson1(persona), ownLesson2(persona), ownLesson3(persona), ownLesson4(persona)];
+  const own = [ownLesson1(persona), ownLesson2(persona), ownLesson3(persona), ownLesson4(persona)].map(enrich);
   return { lessons: own, episodes: own.flatMap((l) => l.episodes), upcoming };
 }
 
