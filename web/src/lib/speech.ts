@@ -14,6 +14,7 @@ const VOICES: Record<string, { voice: string; male: boolean }> = {
   Nora: { voice: 'Leda', male: false },
   'Frau Klein': { voice: 'Sulafat', male: false },
   'Frau Sommer': { voice: 'Kore', male: false },
+  'Frau Hansen': { voice: 'Kore', male: false },
   Jonas: { voice: 'Fenrir', male: true },
   'Frau Wagner': { voice: 'Vindemiatrix', male: false },
   Ana: { voice: 'Autonoe', male: false },

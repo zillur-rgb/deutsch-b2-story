@@ -17,4 +17,4 @@ export function setHero(next: Hero) {
 }
 
 /** Names already used by other characters; a learner with one of them gets a short surname added. */
-export const CAST = ['Zillur', 'Lena', 'Karim', 'Nora', 'Erzähler', 'Herr Brandt', 'Frau Weber', 'Frau Klein', 'Frau Sommer', 'Jonas', 'Frau Wagner', 'Ana', 'Herr Yilmaz'];
+export const CAST = ['Zillur', 'Lena', 'Karim', 'Nora', 'Erzähler', 'Herr Brandt', 'Frau Weber', 'Frau Klein', 'Frau Sommer', 'Jonas', 'Frau Hansen', 'Frau Wagner', 'Ana', 'Herr Yilmaz'];

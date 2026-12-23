@@ -17,9 +17,15 @@ for (const form of ['m', 'f', 'd'] as const)
       `A1/${form}/${JSON.stringify(extra)}`,
       courseFor({ track: 'own', level: 'A1', first: form === 'f' ? 'Ana' : 'Rafi', last: 'Rahman', form, job: 'it-admin', ...extra }).episodes,
     ]);
+for (const form of ['m', 'f', 'd'] as const)
+  for (const extra of [{}, { city: 'Köln', country: 'Syrien' }])
+    variants.push([
+      `A2/${form}/${JSON.stringify(extra)}`,
+      courseFor({ track: 'own', level: 'A2', first: form === 'f' ? 'Ana' : 'Rafi', last: 'Rahman', form, job: 'it-admin', ...extra }).episodes,
+    ]);
 const episodes = originalEpisodes;
 import { review, isDue } from '../src/lib/review';
-import { shuffled } from '../src/lib/shuffle';
+import { optionOrder, shuffled } from '../src/lib/shuffle';
 import { closeEnough, streak } from '../src/lib/streak';
 import { allLines, makeSession } from '../src/lib/practice';
 
@@ -80,6 +86,12 @@ describe.each(variants)('tiles: %s', (_, episodes) => {
 });
 
 describe('helpers', () => {
+  it('puts the right answer in every place equally often', () => {
+    const first = [0, 0, 0];
+    for (let i = 0; i < 3000; i++) first[optionOrder(['a', 'b', 'c']).indexOf(0)]++;
+    for (const n of first) expect(n).toBeGreaterThan(850);
+    expect(optionOrder(['richtig', 'falsch'])).toEqual([0, 1]);
+  });
 
   it('accepts small typos in dictations but not wrong words', () => {
     expect(closeEnough('ich wohne in dortmund', 'Ich wohne in Dortmund.')).toBe('exact');
