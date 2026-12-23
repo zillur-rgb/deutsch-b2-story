@@ -1,10 +1,10 @@
 'use client';
 
+import { heroName } from '@/lib/hero';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Art';
 import { useApp } from '@/components/AppContext';
-import { episodes } from '@/content';
 import { api } from '@/lib/api';
 import { LANGS, ui } from '@/lib/i18n';
 import { useProgress } from '@/lib/progress';
@@ -13,7 +13,8 @@ import { hasNaturalVoices, say } from '@/lib/speech';
 import { streak } from '@/lib/streak';
 
 export default function MePage() {
-  const { tr, lang, setLang, me, setMe } = useApp();
+  const { tr, lang, setLang, me, setMe, course } = useApp();
+  const { episodes } = course;
   const settings = useSettings();
   const { progress } = useProgress();
   const [natural, setNatural] = useState<boolean | null>(null);
@@ -30,7 +31,7 @@ export default function MePage() {
   return (
     <main className="page">
       <div className="profile">
-        <Avatar who="Zillur" size={64} />
+        <Avatar who={heroName()} size={64} />
         <div>
           <h1 className="cap">{me?.username}</h1>
           <p className="muted">
@@ -70,7 +71,7 @@ export default function MePage() {
         <div className="voice-note">
           <p className="muted">{natural === null ? '…' : natural ? `✅ ${tr(ui.voiceNatural)}` : `ℹ️ ${tr(ui.voiceDevice)}`}</p>
           <div className="row start">
-            {['Zillur', 'Lena', 'Frau Weber', 'Karim'].map((who) => (
+            {[heroName(), 'Lena', 'Frau Weber', 'Karim'].map((who) => (
               <button key={who} type="button" className="chip-btn" onClick={() => say(`Hallo, ich bin ${who === 'Frau Weber' ? 'Frau Weber' : who}.`, who)}>
                 ▶ {who}
               </button>
@@ -81,6 +82,7 @@ export default function MePage() {
 
       <h2 className="section">{tr(ui.account)}</h2>
       <div className="card links">
+        <Link href="/start">✨ {tr(ui.editStory)}</Link>
         <Link href="/pin">🔑 {tr(ui.changePin)}</Link>
         {me?.role === 'admin' && <Link href="/admin">👥 {tr(ui.admin)}</Link>}
         <button type="button" className="link" onClick={logout}>

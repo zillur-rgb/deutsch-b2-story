@@ -4,6 +4,8 @@ import { l2e1, l2e2, l2e3, l2e4 } from './lesson2a';
 import { l2e5, l2e6, l2test } from './lesson2b';
 import { l3e1, l3e2, l3e3, l3e4 } from './lesson3a';
 import { l3e5, l3e6, l3test } from './lesson3b';
+import { ownLesson1 } from './own/lesson1';
+import { makePersona, type Profile } from './own/persona';
 import type { Episode, Lesson } from './types';
 
 export const lessons: Lesson[] = [
@@ -44,5 +46,27 @@ export const upcoming = ['Stellenangebote und Bewerbungen', 'Im Gespräch mit Ko
 
 export const episodes: Episode[] = lessons.flatMap((l) => l.episodes);
 export const episodeById = new Map(episodes.map((e) => [e.id, e]));
+
+export interface Course {
+  lessons: Lesson[];
+  episodes: Episode[];
+  upcoming: string[];
+}
+
+const original: Course = { lessons, episodes, upcoming };
+
+/** The original story about Zillur, or the learner's own story built from their profile. */
+export function courseFor(profile: Profile | null | undefined): Course {
+  if (!profile || profile.track === 'zillur') return original;
+  const own = [ownLesson1(makePersona(profile))];
+  return {
+    lessons: own,
+    episodes: own.flatMap((l) => l.episodes),
+    upcoming: ['Berufliche Ziele', 'Auf Jobsuche', ...upcoming],
+  };
+}
+
+export { makePersona, type Profile };
+export { PACKS } from './own/packs';
 export * from './types';
 export * from './words';

@@ -272,7 +272,7 @@ button.play.playing { box-shadow: 0 0 0 5px color-mix(in srgb, var(--green-2) 30
 /* Forms (login, PIN, admin) */
 label { display: block; }
 form .card, form { display: flex; flex-direction: column; gap: 10px; }
-form button:not(.link):not(.chip-btn) { background: var(--green); color: var(--accent-ink); font-weight: 700; }
+form button:not(.link):not(.chip-btn):not(.chip):not(.job):not(.ghost) { background: var(--green); color: var(--accent-ink); font-weight: 700; }
 
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes slide-up { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -282,3 +282,19 @@ form button:not(.link):not(.chip-btn) { background: var(--green); color: var(--a
 @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity: .8; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Story setup */
+fieldset.pick { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+fieldset.pick legend { font-weight: 700; margin-bottom: 6px; }
+button.chip { min-height: 44px; padding: 0 16px; border-radius: 99px; background: transparent; border: 2px solid var(--line); color: inherit; font-weight: 600; }
+button.chip.on, button.job.on { border-color: var(--green-2); background: var(--ok-bg); }
+.job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+button.job { min-height: 56px; padding: 8px 12px; border-radius: 14px; background: transparent; border: 2px solid var(--line); color: inherit; text-align: left; font-weight: 600; line-height: 1.25; }
+details summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+details[open] > label, details[open] > .row { margin-top: 8px; }
+select { width: 100%; min-height: 44px; border-radius: 10px; padding: 0 10px; font: inherit; }
+form button.ghost { background: transparent; border: 2px solid var(--line); color: var(--ink); font-weight: 600; }
+button.chip, button.job { background: var(--card); color: var(--ink); }
+button.chip.on, button.job.on { border-color: var(--green-2); background: var(--ok-bg); box-shadow: inset 0 0 0 1px var(--green-2); }
+button.chip.on::before, button.job.on::after { content: '✓'; font-weight: 800; color: var(--green-2); }
+button.job.on::after { margin-left: auto; }

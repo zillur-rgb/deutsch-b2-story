@@ -1,9 +1,9 @@
 'use client';
 
+import { heroName } from '@/lib/hero';
 import Link from 'next/link';
 import { Avatar, Scene } from '@/components/Art';
 import { useApp } from '@/components/AppContext';
-import { episodes, lessons } from '@/content';
 import { ui } from '@/lib/i18n';
 import { useProgress } from '@/lib/progress';
 import { isDue } from '@/lib/review';
@@ -12,7 +12,8 @@ import { resumePoint } from '@/lib/resume';
 import { streak, today } from '@/lib/streak';
 
 export default function Today() {
-  const { tr, me, errorText } = useApp();
+  const { tr, me, errorText, course } = useApp();
+  const { episodes, lessons } = course;
   const { progress, error } = useProgress();
   const hour = new Date().getHours();
   const hello = hour < 11 ? ui.morning : hour < 18 ? ui.day : ui.evening;
@@ -99,7 +100,7 @@ export default function Today() {
       </div>
 
       <div className="cast">
-        {['Zillur', 'Lena', 'Frau Weber', 'Karim'].map((who) => (
+        {[heroName(), 'Lena', 'Frau Weber', 'Karim'].map((who) => (
           <figure key={who}>
             <Avatar who={who} size={52} />
             <figcaption>{who}</figcaption>

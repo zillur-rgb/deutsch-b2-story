@@ -1,11 +1,12 @@
 'use client';
 
 import { notFound, useParams } from 'next/navigation';
+import { useApp } from '@/components/AppContext';
 import { Player } from '@/components/lesson/Player';
-import { episodes } from '@/content';
 
 export default function Page() {
   const { id } = useParams<{ id: string }>();
+  const { episodes } = useApp().course;
   const index = episodes.findIndex((e) => e.id === id);
   if (index < 0) notFound();
   const episode = episodes[index];

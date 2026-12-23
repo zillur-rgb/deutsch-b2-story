@@ -44,7 +44,7 @@ const TABS = [
 export function TabBar() {
   const { tr, me } = useApp();
   const pathname = usePathname();
-  if (!me || me.mustChangePin || isFocusPage(pathname)) return null;
+  if (!me || me.mustChangePin || (!me.profile && pathname === '/start') || isFocusPage(pathname)) return null;
   return (
     <nav className="tabbar" aria-label="Main">
       {TABS.map((t) => {

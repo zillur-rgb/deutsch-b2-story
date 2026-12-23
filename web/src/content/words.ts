@@ -94,6 +94,23 @@ const rows: Row[] = [
   ['einzelunternehmer', 'der', 'Einzelunternehmer', 'die Einzelunternehmer', 'sole trader', 'একক মালিকানার ব্যবসায়ী', 'Als Einzelunternehmer arbeitet man allein.'],
   ['geschaeftspartner', 'der', 'Geschäftspartner', 'die Geschäftspartner', 'business partner', 'ব্যবসায়িক অংশীদার', 'Sie sucht eine Geschäftspartnerin.'],
   ['freiberuflich', '', 'freiberuflich', '', 'freelance', 'ফ্রিল্যান্স', 'Er arbeitet freiberuflich als Webdesigner.'],
+  // Profession words for the learner's own story
+  ['server', 'der', 'Server', 'die Server', 'server', 'সার্ভার', 'Der Server läuft wieder.'],
+  ['softwareentwickler', 'der', 'Softwareentwickler', 'die Softwareentwickler', 'software developer', 'সফটওয়্যার ডেভেলপার', 'Die Firma sucht eine Softwareentwicklerin.'],
+  ['programmieren', '', 'programmieren', '', 'to program, to code', 'প্রোগ্রাম লেখা', 'Ich programmiere am liebsten mit Python.'],
+  ['netzwerktechniker', 'der', 'Netzwerktechniker', 'die Netzwerktechniker', 'network engineer', 'নেটওয়ার্ক ইঞ্জিনিয়ার', 'Der Netzwerktechniker prüft die Firewall.'],
+  ['konfigurieren', '', 'konfigurieren', '', 'to configure', 'কনফিগার করা', 'Ich konfiguriere den neuen Switch.'],
+  ['kita', 'die', 'Kita', 'die Kitas', 'daycare centre', 'ডে-কেয়ার', 'Unsere Tochter geht in die Kita.'],
+  ['pflegefachkraft', 'die', 'Pflegefachkraft', 'die Pflegefachkräfte', 'nurse, care professional', 'নার্স', 'Die Klinik sucht Pflegefachkräfte.'],
+  ['station', 'die', 'Station', 'die Stationen', 'ward (in a hospital)', 'ওয়ার্ড', 'Ich arbeite auf Station 3.'],
+  ['elektroniker', 'der', 'Elektroniker', 'die Elektroniker', 'electrician', 'ইলেকট্রিশিয়ান', 'Der Elektroniker installiert die Leitungen.'],
+  ['leitung', 'die', 'Leitung', 'die Leitungen', 'cable, line', 'তার, লাইন', 'Die Leitung ist kaputt.'],
+  ['buerokaufmann', 'der', 'Bürokaufmann', 'die Bürokaufleute', 'office administrator', 'অফিস কর্মী', 'Sie arbeitet als Bürokauffrau.'],
+  ['termin', 'der', 'Termin', 'die Termine', 'appointment', 'অ্যাপয়েন্টমেন্ট', 'Ich habe morgen einen Termin.'],
+  ['koch', 'der', 'Koch', 'die Köche', 'cook, chef', 'রাঁধুনি', 'Der Koch bereitet das Gemüse vor.'],
+  ['kueche', 'die', 'Küche', 'die Küchen', 'kitchen', 'রান্নাঘর', 'Die Küche ist sehr groß.'],
+  ['lagerist', 'der', 'Lagerist', 'die Lageristen', 'warehouse worker', 'গুদামকর্মী', 'Der Lagerist nimmt die Lieferung an.'],
+  ['lieferung', 'die', 'Lieferung', 'die Lieferungen', 'delivery', 'ডেলিভারি, চালান', 'Die Lieferung kommt um zehn Uhr.'],
 ];
 
 export const words: Word[] = rows.map(([id, article, de, plural, en, bn, example]) => ({

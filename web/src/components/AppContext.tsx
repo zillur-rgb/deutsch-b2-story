@@ -1,7 +1,9 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { courseFor, makePersona, type Course } from '@/content';
+import { setHero } from '@/lib/hero';
 import type { Lang, Text3 } from '@/content/types';
 import { api, ApiError, type Me } from '@/lib/api';
 import { errors, LANGS, ui } from '@/lib/i18n';
@@ -13,6 +15,7 @@ interface App {
   errorText: (error: unknown) => string;
   me: Me | null;
   setMe: (me: Me | null) => void;
+  course: Course;
 }
 
 const Context = createContext<App | null>(null);
@@ -54,7 +57,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [setLang]);
 
   // Sends the visitor to the page that matches their sign-in state.
-  const target = !checked ? null : !me ? '/login' : me.mustChangePin ? '/pin' : pathname === '/login' ? '/' : null;
+  const OPEN = ['/login', '/register'];
+  const target = !checked
+    ? null
+    : !me
+      ? OPEN.includes(pathname)
+        ? null
+        : '/login'
+      : me.mustChangePin
+        ? '/pin'
+        : !me.profile && me.role !== 'admin'
+          ? '/start'
+          : OPEN.includes(pathname)
+            ? '/'
+            : null;
+
+  // The learner's own character, used by avatars, voices and chat bubbles.
+  const profile = me?.profile ?? null;
+  const course = useMemo(() => {
+    if (profile && profile.track === 'own') {
+      const p = makePersona(profile);
+      setHero({ name: p.name, form: p.form, original: false });
+    } else setHero({ name: 'Zillur', form: 'm', original: true });
+    return courseFor(profile);
+  }, [profile]);
   useEffect(() => {
     if (target && target !== pathname) router.replace(target);
   }, [target, pathname, router]);
@@ -67,7 +93,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const ready = checked && (!target || target === pathname);
 
   return (
-    <Context.Provider value={{ lang, setLang, tr, errorText, me, setMe }}>
+    <Context.Provider value={{ lang, setLang, tr, errorText, me, setMe, course }}>
       {ready ? children : <p className="center muted">{tr(ui.loading)}</p>}
     </Context.Provider>
   );

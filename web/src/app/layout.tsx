@@ -6,7 +6,7 @@ import { Header, TabBar } from '@/components/Header';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Zillurs Deutschweg – B2 Beruf',
+  title: 'Deutschweg – B2 Beruf',
   description: 'Learn German for work through a story, in Bangla, English and German.',
   robots: { index: false, follow: false },
 };

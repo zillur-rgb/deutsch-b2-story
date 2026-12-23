@@ -13,11 +13,11 @@ const TITLES = { listen: ui.listenTrain, dictate: ui.dictTrain, speak: ui.speakT
 
 export default function PracticeGame() {
   const { game } = useParams<{ game: string }>();
-  const { tr } = useApp();
+  const { tr, course } = useApp();
   const [steps, setSteps] = useState<Step[] | null>(null);
   const known = game === 'blitz' || game in TITLES;
   useEffect(() => {
-    if (game in TITLES) setSteps(makeSession(game as Game));
+    if (game in TITLES) setSteps(makeSession(game as Game, course.episodes));
   }, [game]);
   if (!known) notFound();
   if (game === 'blitz') return <Blitz />;

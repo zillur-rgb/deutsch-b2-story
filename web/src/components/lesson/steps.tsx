@@ -1,5 +1,6 @@
 'use client';
 
+import { heroName } from '@/lib/hero';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { wordById } from '@/content/words';
 import type { Line, Step } from '@/content/types';
@@ -496,7 +497,7 @@ export function RoleplayStep({ step }: { step: Of<'roleplay'> }) {
           const ok = attempt === words(turn.de).join(' ');
           ok ? sfx.ok() : sfx.no();
           setMarks({ ...marks, [t]: ok ? 'ok' : 'no' });
-          void say(turn.de, 'Zillur');
+          void say(turn.de, heroName());
         },
       });
     } else {
@@ -522,7 +523,7 @@ export function RoleplayStep({ step }: { step: Of<'roleplay'> }) {
         {turn?.you && answering && (
           <div className="your-turn">
             <small>
-              {tr(ui.yourTurn)} · {tr(ui.youAre)}
+              {tr(ui.yourTurn)} · {tr(ui.youAre).replace('Zillur', heroName())}
             </small>
             <p className="hint">“{hint(turn)}”</p>
             <Tiles
@@ -819,7 +820,7 @@ export function WriteStep({ step }: { step: Of<'write'> }) {
       </ul>
       {open ? (
         <div className="example" lang="de">
-          <PlayButton text={step.model} who="Zillur" /> {step.model}
+          <PlayButton text={step.model} who={heroName()} /> {step.model}
         </div>
       ) : (
         <button type="button" className="ghost" onClick={() => setOpen(true)}>

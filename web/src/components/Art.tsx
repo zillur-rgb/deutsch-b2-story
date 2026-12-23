@@ -1,3 +1,4 @@
+import { getHero, heroName } from '@/lib/hero';
 import type { SceneId } from '@/content/types';
 
 interface Look {
@@ -8,6 +9,18 @@ interface Look {
   style: 'short' | 'pony' | 'bob' | 'curly';
   beard?: boolean;
   glasses?: boolean;
+}
+
+const HERO_LOOKS: Record<'m' | 'f' | 'd', Look> = {
+  m: { bg: '#dbe6f6', skin: '#c68c5a', hair: '#3a2a1e', shirt: '#3367a6', style: 'short' },
+  f: { bg: '#f4e1ee', skin: '#d9a27a', hair: '#2a1b14', shirt: '#a04f8f', style: 'pony' },
+  d: { bg: '#e4f1dc', skin: '#cf9a6e', hair: '#4a3020', shirt: '#4f8a3c', style: 'curly' },
+};
+
+/** The learner's character: Zillur in the original story, otherwise a look by form of address. */
+export function heroLook(): Look {
+  const h = getHero();
+  return h.original ? LOOKS.Zillur : HERO_LOOKS[h.form];
 }
 
 const LOOKS: Record<string, Look> = {
@@ -59,7 +72,7 @@ function Person({ look, x = 0, y = 0, scale = 1 }: { look: Look; x?: number; y?:
 
 /** A friendly round portrait of a story character. */
 export function Avatar({ who, size = 40 }: { who: string; size?: number }) {
-  const look = LOOKS[who];
+  const look = who === heroName() ? heroLook() : LOOKS[who];
   if (!look) {
     return (
       <svg className="avatar" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
@@ -81,18 +94,18 @@ export function Avatar({ who, size = 40 }: { who: string; size?: number }) {
   );
 }
 
-const Z = LOOKS.Zillur;
 
 /** Flat illustrations for the places in the story. */
 export function Scene({ id }: { id: SceneId }) {
   return (
     <svg className="scene" viewBox="0 0 360 200" role="img" aria-hidden="true">
-      {SCENES[id]}
+      {scenes(heroLook())[id]}
     </svg>
   );
 }
 
-const SCENES: Record<SceneId, React.ReactNode> = {
+function scenes(Z: Look): Record<SceneId, React.ReactNode> {
+  return {
   salon: (
     <>
       <rect width="360" height="200" fill="#fbeef2" />
@@ -170,6 +183,72 @@ const SCENES: Record<SceneId, React.ReactNode> = {
       <Person look={LOOKS.Lena} x={60} y={110} scale={1.3} />
     </>
   ),
+  clinic: (
+    <>
+      <rect width="360" height="200" fill="#eef6f7" />
+      <rect y="160" width="360" height="40" fill="#b9d3d6" />
+      <rect x="230" y="40" width="100" height="70" rx="6" fill="#ffffff" stroke="#c9dfe2" strokeWidth="4" />
+      <rect x="272" y="52" width="16" height="46" fill="#e0674f" />
+      <rect x="257" y="67" width="46" height="16" fill="#e0674f" />
+      <rect x="30" y="118" width="150" height="16" rx="4" fill="#ffffff" stroke="#c9dfe2" strokeWidth="3" />
+      <rect x="30" y="108" width="34" height="14" rx="4" fill="#dfeef5" />
+      <path d="M40 134 v26 M170 134 v26" stroke="#9bb3b6" strokeWidth="5" />
+      <Person look={Z} x={210} y={92} scale={1.2} />
+      <Person look={LOOKS['Herr Brandt']} x={110} y={86} scale={1.15} />
+    </>
+  ),
+  kitchen: (
+    <>
+      <rect width="360" height="200" fill="#fdf3e4" />
+      <rect y="150" width="360" height="50" fill="#d7c2a5" />
+      <rect x="20" y="118" width="320" height="12" fill="#b8bec2" />
+      <rect x="20" y="130" width="320" height="20" fill="#9aa1a6" />
+      <ellipse cx="70" cy="108" rx="26" ry="10" fill="#3f4549" />
+      <rect x="44" y="92" width="52" height="16" rx="3" fill="#5a6166" />
+      <path d="M60 80 q6 -10 0 -20 M76 80 q6 -10 0 -20" stroke="#c9c2b8" strokeWidth="3" fill="none" />
+      <circle cx="290" cy="110" r="8" fill="#e0674f" />
+      <circle cx="306" cy="112" r="7" fill="#3c9d6d" />
+      <rect x="270" y="30" width="70" height="40" rx="4" fill="#ffffff" stroke="#e6d6bd" strokeWidth="3" />
+      <Person look={Z} x={160} y={86} scale={1.2} />
+      <Person look={LOOKS['Herr Brandt']} x={225} y={86} scale={1.15} />
+    </>
+  ),
+  warehouse: (
+    <>
+      <rect width="360" height="200" fill="#eceae4" />
+      <rect y="160" width="360" height="40" fill="#b6b0a2" />
+      {[0, 1, 2].map((r) => (
+        <g key={r}>
+          <rect x="20" y={40 + r * 40} width="120" height="6" fill="#3367a6" />
+          {[0, 1, 2].map((c) => (
+            <rect key={c} x={26 + c * 38} y={16 + r * 40} width="32" height="24" fill="#c9a26a" stroke="#a7834f" strokeWidth="2" />
+          ))}
+        </g>
+      ))}
+      <path d="M20 40 v120 M140 40 v120" stroke="#f2b134" strokeWidth="5" />
+      <rect x="270" y="110" width="60" height="34" rx="4" fill="#f2b134" />
+      <rect x="250" y="80" width="6" height="66" fill="#3f4549" />
+      <circle cx="282" cy="148" r="9" fill="#2b2b2b" />
+      <circle cx="318" cy="148" r="9" fill="#2b2b2b" />
+      <Person look={Z} x={175} y={92} scale={1.2} />
+      <Person look={LOOKS['Herr Brandt']} x={225} y={92} scale={1.1} />
+    </>
+  ),
+  workshop: (
+    <>
+      <rect width="360" height="200" fill="#e9eef2" />
+      <rect y="160" width="360" height="40" fill="#a99f8f" />
+      <rect x="30" y="30" width="110" height="120" fill="#d9d3c7" stroke="#bcb3a3" strokeWidth="3" />
+      <path d="M50 50 h70 v40 h-40 v40" stroke="#e0674f" strokeWidth="4" fill="none" />
+      <rect x="112" y="80" width="18" height="24" rx="3" fill="#ffffff" stroke="#8b8478" strokeWidth="2" />
+      <circle cx="117" cy="92" r="2" fill="#555" />
+      <circle cx="125" cy="92" r="2" fill="#555" />
+      <path d="M250 150 l40 -100 M330 150 l-40 -100" stroke="#7a5c3e" strokeWidth="6" />
+      <path d="M262 120 h56 M272 95 h36" stroke="#7a5c3e" strokeWidth="5" />
+      <Person look={Z} x={175} y={92} scale={1.2} />
+      <Person look={LOOKS['Herr Brandt']} x={225} y={92} scale={1.1} />
+    </>
+  ),
   office: (
     <>
       <rect width="360" height="200" fill="#e6edf4" />
@@ -231,4 +310,5 @@ const SCENES: Record<SceneId, React.ReactNode> = {
       <circle cx="330" cy="30" r="12" fill="#fffbe6" />
     </>
   ),
-};
+  };
+}

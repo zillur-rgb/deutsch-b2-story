@@ -1,5 +1,6 @@
 'use client';
 
+import { heroName } from '@/lib/hero';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Line } from '@/content/types';
 import { ui } from '@/lib/i18n';
@@ -123,7 +124,7 @@ export function Bubble({ line, fresh, mark }: { line: Line; fresh?: boolean; mar
   const { listenFirst } = useSettings();
   const [heard, setHeard] = useState(!listenFirst);
   const [open, setOpen] = useState(false);
-  const me = line.who === 'Zillur';
+  const me = line.who === heroName();
   const narrator = line.who === 'Erzähler';
   useEffect(() => {
     if (fresh) setHeard(true);

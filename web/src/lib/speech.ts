@@ -1,6 +1,7 @@
 'use client';
 
 import { getSettings } from './settings';
+import { getHero } from './hero';
 
 /** Each character of the story speaks with their own natural voice. */
 const VOICES: Record<string, { voice: string; male: boolean }> = {
@@ -15,7 +16,16 @@ const VOICES: Record<string, { voice: string; male: boolean }> = {
   'Frau Sommer': { voice: 'Kore', male: false },
 };
 const DEFAULT = { voice: 'Kore', male: false };
-export const voiceOf = (who?: string) => VOICES[who ?? ''] ?? DEFAULT;
+const HERO_VOICES = {
+  m: { voice: 'Achird', male: true },
+  f: { voice: 'Despina', male: false },
+  d: { voice: 'Zephyr', male: false },
+};
+export function voiceOf(who?: string) {
+  const hero = getHero();
+  if (who && who === hero.name) return hero.original ? VOICES.Zillur : HERO_VOICES[hero.form];
+  return VOICES[who ?? ''] ?? DEFAULT;
+}
 
 export const audioUrl = (text: string, who?: string) =>
   `/api/audio?v=${voiceOf(who).voice}&t=${encodeURIComponent(text.trim())}`;

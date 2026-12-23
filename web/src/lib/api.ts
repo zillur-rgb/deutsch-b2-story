@@ -1,8 +1,10 @@
+import type { Profile } from '@/content/own/persona';
 export interface Me {
   id: string;
   username: string;
   role: 'admin' | 'learner';
   mustChangePin: boolean;
+  profile: Profile | null;
 }
 
 export class ApiError extends Error {

@@ -24,7 +24,7 @@ export default function ChangePin() {
   const field = (name: string, label: string, autoComplete: string) => (
     <label>
       {label}
-      <input name={name} type="password" inputMode="numeric" pattern="\d{6}" maxLength={6} autoComplete={autoComplete} required />
+      <input name={name} type="password" maxLength={72} autoComplete={autoComplete} required />
     </label>
   );
 
@@ -34,7 +34,7 @@ export default function ChangePin() {
         <h1>{tr(ui.changePin)}</h1>
         {me?.mustChangePin && <p>{tr(ui.mustChange)}</p>}
         {field('currentPin', tr(ui.currentPin), 'current-password')}
-        {field('newPin', tr(ui.newPin), 'new-password')}
+        {field('newPin', tr(ui.newSecret), 'new-password')}
         {error && <p className="error" role="alert">{error}</p>}
         <button>{tr(ui.changePin)}</button>
       </form>

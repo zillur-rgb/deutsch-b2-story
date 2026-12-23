@@ -49,10 +49,11 @@ export default function Admin() {
 
   if (me?.role !== 'admin') return null;
 
-  const pinInput = <input name="pin" inputMode="numeric" pattern="\d{6}" maxLength={6} autoComplete="off" required />;
+  const pinInput = <input name="pin" maxLength={72} autoComplete="off" required />;
 
   return (
     <main>
+      <InviteCode />
       <form className="card" onSubmit={(e) => submit(e, '/admin/users')}>
         <h1>{tr(ui.admin)}</h1>
         <label>
@@ -97,5 +98,60 @@ export default function Admin() {
         </div>
       ))}
     </main>
+  );
+}
+
+/** The code that lets people sign up by themselves. */
+function InviteCode() {
+  const { tr, errorText } = useApp();
+  const [code, setCode] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api<{ code: string | null }>('/admin/invite')
+      .then((r) => {
+        setCode(r.code);
+        setDraft(r.code ?? '');
+      })
+      .catch((e) => setError(errorText(e)));
+  }, [errorText]);
+
+  async function save(next: string | null) {
+    setError('');
+    try {
+      const r = await api<{ code: string | null }>('/admin/invite', 'POST', { code: next });
+      setCode(r.code);
+      setDraft(r.code ?? '');
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }
+
+  return (
+    <form
+      className="card"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save(draft.trim());
+      }}
+    >
+      <h2>🎟️ {tr(ui.inviteTitle)}</h2>
+      <p className="muted">{tr(ui.inviteHelp)}</p>
+      <label>
+        {tr(ui.invite)}
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} minLength={6} maxLength={100} autoComplete="off" required />
+      </label>
+      {!code && <p className="muted">{tr(ui.inviteOff)}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="row">
+        <button>{tr(ui.save)}</button>
+        {code && (
+          <button type="button" className="ghost" onClick={() => void save(null)}>
+            {tr(ui.turnOff)}
+          </button>
+        )}
+      </div>
+    </form>
   );
 }

@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { Scene } from '@/components/Art';
 import { useApp } from '@/components/AppContext';
-import { lessons, upcoming } from '@/content';
 import { ui } from '@/lib/i18n';
 import { useProgress } from '@/lib/progress';
 import { resumePoint } from '@/lib/resume';
 
 export default function Lessons() {
-  const { tr, errorText, me } = useApp();
+  const { tr, errorText, me, course } = useApp();
+  const { lessons, upcoming } = course;
   const { progress, error } = useProgress();
   const done = progress?.episodes ?? {};
   return (

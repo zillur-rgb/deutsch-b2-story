@@ -1,11 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { episodes, wordById, words } from '../src/content';
+import { courseFor, episodes as originalEpisodes, PACKS, wordById, words } from '../src/content';
+import type { Episode } from '../src/content/types';
+
+// Every story a learner can get: the original, and each profession with each form of address.
+const variants: [string, Episode[]][] = [['original', originalEpisodes]];
+for (const pack of PACKS)
+  for (const form of ['m', 'f', 'd'] as const)
+    for (const extra of [{}, { years: 1, employer: 'Siemens', city: 'Köln' }, { years: 0 }])
+      variants.push([
+        `${pack.id}/${form}/${JSON.stringify(extra)}`,
+        courseFor({ track: 'own', first: form === 'f' ? 'Lena' : 'Rafi', last: 'Rahman', form, job: pack.id, ...extra }).episodes,
+      ]);
+const episodes = originalEpisodes;
 import { review, isDue } from '../src/lib/review';
 import { shuffled } from '../src/lib/shuffle';
 import { closeEnough, streak } from '../src/lib/streak';
 import { allLines, makeSession } from '../src/lib/practice';
 
-describe('lesson content', () => {
+describe.each(variants)('lesson content: %s', (_, episodes) => {
+  it('fills every gap of the template', () => {
+    const text = JSON.stringify(episodes);
+    expect(text).not.toMatch(/\{[a-zA-Z]+\}/);
+    expect(text).not.toContain('"ME"');
+    expect(text).not.toContain('undefined');
+  });
+
   it('uses unique ids that the API accepts', () => {
     const ids = [...episodes.map((e) => e.id), ...words.map((w) => w.id)];
     expect(new Set(ids).size).toBe(ids.length);
@@ -33,7 +52,7 @@ describe('lesson content', () => {
   });
 });
 
-describe('helpers', () => {
+describe.each(variants)('tiles: %s', (_, episodes) => {
   it('never shows a sentence already solved', () => {
     for (const step of episodes.flatMap((e) => e.steps)) {
       const tiles =
@@ -52,11 +71,25 @@ describe('helpers', () => {
       }
     }
   });
+});
+
+describe('helpers', () => {
 
   it('accepts small typos in dictations but not wrong words', () => {
     expect(closeEnough('ich wohne in dortmund', 'Ich wohne in Dortmund.')).toBe('exact');
     expect(closeEnough('Ich wone in Dortmund', 'Ich wohne in Dortmund.')).toBe('close');
     expect(closeEnough('Ich arbeite in Köln', 'Ich wohne in Dortmund.')).toBe('wrong');
+  });
+
+  it('writes German forms that fit the form of address', () => {
+    const lesson = (form: 'm' | 'f' | 'd', job = 'koch') =>
+      JSON.stringify(courseFor({ track: 'own', first: 'Rafi', last: 'Rahman', form, job }).episodes.slice(0, 2));
+    expect(lesson('m')).toContain('Ich bin Koch.');
+    expect(lesson('f')).toContain('Ich bin Köchin.');
+    expect(lesson('f')).toContain('Suchen Sie eine Köchin?');
+    expect(lesson('m')).toContain('Suchen Sie einen Koch?');
+    expect(lesson('d', 'pflege')).toContain('Ich bin Pflegefachkraft.');
+    expect(lesson('m')).toContain('Ich bin Koch mit fünf Jahren Berufserfahrung.');
   });
 
   it('counts a streak that is still alive from yesterday', () => {
@@ -67,10 +100,10 @@ describe('helpers', () => {
   });
 
   it('builds practice sessions from the story', () => {
-    expect(allLines().length).toBeGreaterThan(30);
-    for (const s of makeSession('listen')) if (s.kind === 'listen') expect(s.options[s.answer]).toBe(s.line.de);
-    expect(makeSession('speak').length).toBe(5);
-    expect(makeSession('dictate').length).toBe(6);
+    expect(allLines(episodes).length).toBeGreaterThan(30);
+    for (const s of makeSession('listen', episodes)) if (s.kind === 'listen') expect(s.options[s.answer]).toBe(s.line.de);
+    expect(makeSession('speak', episodes).length).toBe(5);
+    expect(makeSession('dictate', episodes).length).toBe(6);
   });
 
   it('repeats known words later and unknown words at once', () => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { heroName } from '@/lib/hero';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SCORED, type Step, type Text3 } from '@/content/types';
@@ -55,7 +56,7 @@ function sentences(step: Step | undefined): { text: string; who?: string }[] {
     case 'story':
       return step.lines.map((l) => ({ text: l.de, who: l.who }));
     case 'roleplay':
-      return step.turns.map((l) => ({ text: l.de, who: l.you ? 'Zillur' : l.who }));
+      return step.turns.map((l) => ({ text: l.de, who: l.you ? heroName() : l.who }));
     case 'scene':
       return step.line ? [{ text: step.line.de, who: step.line.who }] : [];
     case 'listen':

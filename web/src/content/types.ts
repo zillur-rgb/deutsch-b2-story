@@ -28,7 +28,7 @@ export interface Word {
   example: string;
 }
 
-export type SceneId = 'fair' | 'kita' | 'office' | 'classroom' | 'cafe' | 'home' | 'salon' | 'agency';
+export type SceneId = 'fair' | 'kita' | 'office' | 'classroom' | 'cafe' | 'home' | 'salon' | 'agency' | 'clinic' | 'kitchen' | 'warehouse' | 'workshop';
 
 /** A line the learner says in a role play. `extra` adds wrong word tiles. */
 export interface Turn extends Line {

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useApp } from '@/components/AppContext';
 import { api, type Me } from '@/lib/api';
@@ -46,18 +47,15 @@ export default function Login() {
         </label>
         <label>
           {tr(ui.pin)}
-          <input
-            name="pin"
-            type="password"
-            inputMode="numeric"
-            pattern="\d{6}"
-            maxLength={6}
-            autoComplete={setup ? 'new-password' : 'current-password'}
-            required
-          />
+          <input name="pin" type="password" maxLength={72} autoComplete={setup ? 'new-password' : 'current-password'} required />
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         <button disabled={busy}>{tr(setup ? ui.create : ui.login)}</button>
+        {!setup && (
+          <Link href="/register" className="center-text">
+            {tr(ui.haveInvite)}
+          </Link>
+        )}
       </form>
     </main>
   );

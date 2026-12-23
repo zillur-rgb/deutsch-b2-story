@@ -1,13 +1,13 @@
-import { episodes } from '@/content';
-import type { Line, Step } from '@/content/types';
+import { heroName } from '@/lib/hero';
+import type { Episode, Line, Step } from '@/content/types';
 
 /** All dialogue lines of the story, for listening and speaking practice. */
-export function allLines(): Line[] {
+export function allLines(episodes: Episode[]): Line[] {
   const out: Line[] = [];
   for (const e of episodes)
     for (const s of e.steps) {
       if (s.kind === 'story') out.push(...s.lines);
-      if (s.kind === 'roleplay') out.push(...s.turns.map((t) => ({ ...t, who: t.you ? 'Zillur' : t.who })));
+      if (s.kind === 'roleplay') out.push(...s.turns.map((t) => ({ ...t, who: t.you ? heroName() : t.who })));
     }
   const seen = new Set<string>();
   return out.filter((l) => l.who !== 'Erzähler' && !seen.has(l.de) && seen.add(l.de));
@@ -26,8 +26,8 @@ function sample<T>(items: T[], n: number) {
 
 export type Game = 'listen' | 'dictate' | 'speak';
 
-export function makeSession(game: Game): Step[] {
-  const lines = allLines();
+export function makeSession(game: Game, episodes: Episode[]): Step[] {
+  const lines = allLines(episodes);
   if (game === 'listen') {
     const pool = lines.filter((l) => count(l.de) >= 3 && count(l.de) <= 14);
     return sample(pool, 8).map((line) => {
