@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { wordById } from '@/content/words';
 import type { Line, Step } from '@/content/types';
 import { ui } from '@/lib/i18n';
-import { shuffled } from '@/lib/shuffle';
+import { optionOrder, shuffled } from '@/lib/shuffle';
 import { sfx } from '@/lib/sfx';
 import { say, sayAll, stopSpeaking } from '@/lib/speech';
 import { closeEnough } from '@/lib/streak';
@@ -219,6 +219,8 @@ function Options({
   const ctl = useCtl();
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  // A new order each time, so the right answer is never in a fixed place.
+  const [order] = useState(() => optionOrder(options));
   useEffect(() => {
     ctl.setAction(
       checked
@@ -236,7 +238,8 @@ function Options({
   }, [picked, checked, tr]);
   return (
     <div className="options">
-      {options.map((option, i) => {
+      {order.map((i, place) => {
+        const option = options[i];
         const state = !checked ? (picked === i ? 'picked' : '') : i === answer ? 'ok' : i === picked ? 'no' : 'dim';
         return (
           <button
@@ -251,7 +254,7 @@ function Options({
               setPicked(i);
             }}
           >
-            <span className="letter">{checked && i === answer ? '✓' : checked && i === picked ? '✗' : 'ABCD'[i]}</span>
+            <span className="letter">{checked && i === answer ? '✓' : checked && i === picked ? '✗' : 'ABCD'[place]}</span>
             {option}
           </button>
         );

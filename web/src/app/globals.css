@@ -224,7 +224,7 @@ button.play.playing { box-shadow: 0 0 0 5px color-mix(in srgb, var(--green-2) 30
 
 /* Answers */
 .question { font-size: 1.35rem; }
-.gap { color: var(--green-2); letter-spacing: -2px; }
+.gap { color: var(--green-2); letter-spacing: -2px; white-space: nowrap; }
 .options { display: flex; flex-direction: column; gap: 10px; }
 .option { justify-content: flex-start; text-align: left; border: 2px solid var(--line); background: var(--card); min-height: 56px; box-shadow: 0 2px 0 var(--line); }
 .option .letter { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--bg); font-weight: 800; font-size: .85rem; color: var(--green-2); flex: none; }
@@ -243,7 +243,8 @@ button.play.playing { box-shadow: 0 0 0 5px color-mix(in srgb, var(--green-2) 30
 .tile.done { opacity: 0; transform: scale(.9); transition: opacity .3s, transform .3s; }
 .shake { animation: shake .4s; border-color: var(--no) !important; }
 .match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.match > div { display: flex; flex-direction: column; gap: 10px; }
+.match > div { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.match button { min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
 .your-turn { background: var(--card); border: 2px solid var(--green-2); border-radius: var(--radius); padding: 12px 14px; animation: slide-up .3s ease; }
 .your-turn small { color: var(--green-2); font-weight: 800; }
 .hint { font-size: 1.05rem; font-style: italic; }
