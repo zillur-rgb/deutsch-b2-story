@@ -32,6 +32,9 @@ const LOOKS: Record<string, Look> = {
   'Frau Klein': { bg: '#dff0e6', skin: '#c98b62', hair: '#3a2418', shirt: '#2f8a75', style: 'pony', glasses: true },
   'Frau Sommer': { bg: '#fff0d6', skin: '#f0c9a6', hair: '#c4672f', shirt: '#2a7f8f', style: 'bob' },
   Jonas: { bg: '#e2ecd9', skin: '#e3b48c', hair: '#8a5a2b', shirt: '#4a6fa5', style: 'curly', beard: true },
+  'Frau Wagner': { bg: '#efe3d0', skin: '#f1cdb0', hair: '#d9d4cf', shirt: '#8c5a7a', style: 'bob', glasses: true },
+  Ana: { bg: '#fde6c8', skin: '#c98c5f', hair: '#2b1a12', shirt: '#2a9d8f', style: 'pony' },
+  'Herr Yilmaz': { bg: '#dbe9e1', skin: '#c48a5c', hair: '#3b3330', shirt: '#b5523b', style: 'short', beard: true },
   'Herr Brandt': { bg: '#d6e4f5', skin: '#efc6a4', hair: '#6d4c35', shirt: '#2d5d9a', style: 'short', glasses: true },
 };
 

@@ -11,6 +11,12 @@ for (const pack of PACKS)
         `${pack.id}/${form}/${JSON.stringify(extra)}`,
         courseFor({ track: 'own', first: form === 'f' ? 'Lena' : 'Rafi', last: 'Rahman', form, job: pack.id, ...extra }).episodes,
       ]);
+for (const form of ['m', 'f', 'd'] as const)
+  for (const extra of [{}, { city: 'Köln', country: 'Syrien' }])
+    variants.push([
+      `A1/${form}/${JSON.stringify(extra)}`,
+      courseFor({ track: 'own', level: 'A1', first: form === 'f' ? 'Ana' : 'Rafi', last: 'Rahman', form, job: 'it-admin', ...extra }).episodes,
+    ]);
 const episodes = originalEpisodes;
 import { review, isDue } from '../src/lib/review';
 import { shuffled } from '../src/lib/shuffle';

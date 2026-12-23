@@ -4,6 +4,7 @@ import { l2e1, l2e2, l2e3, l2e4 } from './lesson2a';
 import { l2e5, l2e6, l2test } from './lesson2b';
 import { l3e1, l3e2, l3e3, l3e4 } from './lesson3a';
 import { l3e5, l3e6, l3test } from './lesson3b';
+import { a1Lessons, a1Upcoming } from './a1';
 import { ownLesson2, ownLesson3 } from './own/later';
 import { ownLesson1 } from './own/lesson1';
 import { ownLesson4 } from './own/lesson4';
@@ -74,6 +75,10 @@ const original: Course = { lessons: originalLessons, episodes: originalLessons.f
 
 /** The original story about Zillur, or the learner's own story built from their profile. */
 export function courseFor(profile: Profile | null | undefined): Course {
+  if (profile?.level === 'A1') {
+    const a1 = a1Lessons(makePersona(PACKS.some((k) => k.id === profile.job) ? profile : { ...profile, job: 'it-admin' }));
+    return { lessons: a1, episodes: a1.flatMap((l) => l.episodes), upcoming: a1Upcoming };
+  }
   if (!profile || profile.track === 'zillur') return original;
   const persona = makePersona(profile);
   const own = [ownLesson1(persona), ownLesson2(persona), ownLesson3(persona), ownLesson4(persona)];
@@ -85,12 +90,13 @@ export type { Level } from './own/persona';
 
 /** The course levels. Only levels with lessons can be chosen. */
 export const LEVELS: { id: 'A1' | 'A2' | 'B1' | 'B2'; ready: boolean; about: Text3 }[] = [
-  { id: 'A1', ready: false, about: { en: 'Beginner: everyday life and culture', bn: 'শুরু: দৈনন্দিন জীবন ও সংস্কৃতি', de: 'Anfänger: Alltag und Kultur' } },
+  { id: 'A1', ready: true, about: { en: 'Beginner: everyday life and culture', bn: 'শুরু: দৈনন্দিন জীবন ও সংস্কৃতি', de: 'Anfänger: Alltag und Kultur' } },
   { id: 'A2', ready: false, about: { en: 'Basics: everyday life and culture', bn: 'ভিত্তি: দৈনন্দিন জীবন ও সংস্কৃতি', de: 'Grundlagen: Alltag und Kultur' } },
   { id: 'B1', ready: false, about: { en: 'Everyday life and first steps at work', bn: 'দৈনন্দিন জীবন ও কাজের প্রথম ধাপ', de: 'Alltag und erste Schritte im Beruf' } },
   { id: 'B2', ready: true, about: { en: 'German for work (Deutsch-Test für den Beruf)', bn: 'কাজের জন্য জার্মান (Deutsch-Test für den Beruf)', de: 'Deutsch für den Beruf (DTB B2)' } },
 ];
 export const levelOf = (profile: Profile | null | undefined) => profile?.level ?? 'B2';
-export { PACKS } from './own/packs';
+import { PACKS } from './own/packs';
+export { PACKS };
 export * from './types';
 export * from './words';

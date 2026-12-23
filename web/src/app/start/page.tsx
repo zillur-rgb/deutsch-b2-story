@@ -15,6 +15,7 @@ export default function Start() {
   const [job, setJob] = useState(old?.job ?? '');
   const [level, setLevel] = useState<Level>(old?.level ?? 'B2');
   const [error, setError] = useState('');
+  const everyday = level === 'A1' || level === 'A2';
   const [busy, setBusy] = useState(false);
   const router = useRouter();
 
@@ -41,7 +42,7 @@ export default function Start() {
       first: text('first') ?? '',
       last: text('last') ?? '',
       form,
-      job,
+      job: job || 'it-admin',
       city: text('city'),
       years: years === undefined ? undefined : Number(years),
       employer: text('employer'),
@@ -103,6 +104,22 @@ export default function Start() {
           </div>
         </fieldset>
 
+        {everyday ? (
+          <>
+            <p className="muted">{tr(ui.everydayHelp)}</p>
+            <div className="row two">
+              <label>
+                {tr(ui.city)}
+                <input name="city" defaultValue={old?.city} maxLength={40} placeholder="Dortmund" />
+              </label>
+              <label>
+                {tr(ui.homeCountry)}
+                <input name="country" defaultValue={old?.country} maxLength={40} placeholder="Bangladesch" />
+              </label>
+            </div>
+          </>
+        ) : (
+        <>
         <fieldset className="pick">
           <legend>{tr(ui.profession)}</legend>
           <div className="job-grid">
@@ -151,9 +168,11 @@ export default function Start() {
             <input name="country" defaultValue={old?.country} maxLength={40} />
           </label>
         </details>
+        </>
+        )}
 
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="primary" disabled={busy || !job}>
+        <button className="primary" disabled={busy || (!job && !everyday)}>
           {tr(ui.startStory)} →
         </button>
         <button

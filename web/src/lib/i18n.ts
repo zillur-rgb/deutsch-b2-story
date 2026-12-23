@@ -48,6 +48,12 @@ export const ui = {
   eduUni: t('University', 'বিশ্ববিদ্যালয়', 'Studium'),
   subject: t('Subject or training (in German if you can)', 'বিষয় বা প্রশিক্ষণ (পারলে জার্মানে)', 'Fach oder Ausbildungsberuf'),
   country: t('Country', 'দেশ', 'Land'),
+  homeCountry: t('Home country (in German, e.g. Bangladesch)', 'নিজের দেশ (জার্মানে, যেমন Bangladesch)', 'Herkunftsland'),
+  everydayHelp: t(
+    'At this level your story is about everyday life in Germany: you have just moved here. Both fields are optional.',
+    'এই লেভেলে আপনার গল্প জার্মানির দৈনন্দিন জীবন নিয়ে: আপনি সবে এখানে এসেছেন। দুটি ঘরই ঐচ্ছিক।',
+    'Auf diesem Niveau geht es um Ihren Alltag in Deutschland: Sie sind gerade hergezogen. Beide Felder sind freiwillig.',
+  ),
   levelQ: t('Which level do you want to learn?', 'কোন লেভেল শিখতে চান?', 'Welches Niveau möchten Sie lernen?'),
   comingSoon: t('coming soon', 'শিগগিরই আসছে', 'bald'),
   startStory: t('Start my story', 'আমার গল্প শুরু করুন', 'Meine Geschichte starten'),

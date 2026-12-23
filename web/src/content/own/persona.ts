@@ -37,6 +37,8 @@ export interface Persona {
   he: string;
   his: string;
   city: string;
+  /** Home country for "Ich komme aus …"; made up when skipped. */
+  home: string;
   pack: Pack;
   /** The job without article: "Pflegefachfrau". */
   job: string;
@@ -209,6 +211,7 @@ export function makePersona(p: Profile): Persona {
     name,
     first: p.first,
     last: p.last,
+    home: p.country || 'Indien',
     form: g,
     formal: g === 'm' ? `Herr ${p.last}` : g === 'f' ? `Frau ${p.last}` : `${p.first} ${p.last}`,
     er: g === 'm' ? 'er' : g === 'f' ? 'sie' : name,
@@ -245,6 +248,7 @@ function tokens(p: Persona, lang: L): Record<string, string> {
     last: p.last,
     formal: p.formal,
     city: p.city,
+    country: p.home,
     job: pick(p.job, p.jobEn, p.jobBn),
     ein: pick(p.ein, p.jobEn, `একজন ${p.jobBn}`),
     einen: pick(p.einen, p.jobEn, `একজন ${p.jobBn}`),
