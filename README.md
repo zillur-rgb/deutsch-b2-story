@@ -40,8 +40,9 @@ In MongoDB Atlas, the network access list must allow Vercel to connect (`0.0.0.0
 ## Writing and vocabulary tests (B2)
 
 `web/src/content/b2` holds the vocabulary of the book, the writing tasks and the longer final tests; `enrich()` adds them to every
-B2 story. In a vocabulary test the learner writes a sentence for each word. `lib/sentence.ts` checks it with rules of our own and
-with the public [LanguageTool](https://languagetool.org) API, called from the browser. 80 % opens the next lesson.
+B2 story. In a vocabulary test the learner sees the meaning and types the German word (`lib/vocab-answer.ts`); 80 % opens the next lesson.
+In the writing tasks `lib/sentence.ts` checks the text with rules of our own and
+with the public [LanguageTool](https://languagetool.org) API, called from the browser.
 
 ## Accounts
 

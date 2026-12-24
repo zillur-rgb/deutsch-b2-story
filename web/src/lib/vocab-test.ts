@@ -16,6 +16,15 @@ type Done = Record<string, { score: number; total: number; at: string }>;
 const MAX = 12;
 export const needed = (total: number) => Math.ceil(total * 0.8);
 
+/** At least so many words are asked; short tests are filled with words from earlier ones. */
+const MIN = 10;
+export function questionsFor(tests: VocabTest[], index: number, random: () => number = Math.random): string[] {
+  const mix = (ids: string[]) => ids.map((id) => [random(), id] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const own = tests[index].words;
+  const earlier = [...new Set(tests.slice(0, index).flatMap((x) => x.words))].filter((id) => !own.includes(id));
+  return mix([...own, ...mix(earlier).slice(0, Math.max(0, MIN - own.length))]);
+}
+
 export function testsOf(lesson: Lesson): VocabTest[] {
   if (!lesson.vocabTest) return [];
   const seen = new Set<string>();
@@ -35,6 +44,9 @@ export function testsOf(lesson: Lesson): VocabTest[] {
   });
 }
 
+/** Until then the test asked for whole sentences; a failed result of that kind does not count. */
+const NEW_TEST = '2026-12-24T16:00:00.000Z';
+
 /** wait: do the episode first · open · passed · repeat: failed, do the episode again first */
 export type TestState = 'wait' | 'open' | 'passed' | 'repeat';
 export function stateOf(test: VocabTest, done: Done): TestState {
@@ -42,7 +54,7 @@ export function stateOf(test: VocabTest, done: Done): TestState {
   const result = done[test.id];
   if (result && result.score >= needed(result.total)) return 'passed';
   if (!episode) return 'wait';
-  if (result && episode.at <= result.at) return 'repeat';
+  if (result && result.at > NEW_TEST && episode.at <= result.at) return 'repeat';
   return 'open';
 }
 

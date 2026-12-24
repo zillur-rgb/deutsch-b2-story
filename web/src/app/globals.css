@@ -325,3 +325,7 @@ button.level small { font-weight: 500; color: var(--muted); line-height: 1.3; }
 .missed { text-align: left; width: 100%; }
 .missed p[lang='de'] { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
 .lesson-foot .link { display: block; margin: 8px auto 0; }
+
+.word-hint { font-family: ui-monospace, monospace; font-size: 1.1rem; overflow-wrap: anywhere; }
+.solution { font-size: 1.25rem; overflow-wrap: anywhere; }
+.foot-links { justify-content: center; gap: 24px; }

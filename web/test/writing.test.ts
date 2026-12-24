@@ -4,7 +4,8 @@ import { EXTRA, wordsOf } from '../src/content/b2/extra';
 import { basicIssues, readMatches } from '../src/lib/sentence';
 import { learnerFindings } from '../src/lib/learner-rules';
 import { gapOf, usesWord } from '../src/lib/word-forms';
-import { isOpen, nextUp, stateOf, testsOf } from '../src/lib/vocab-test';
+import { gradeWord, hintOf, fullForm, sentencesOf } from '../src/lib/vocab-answer';
+import { isOpen, nextUp, questionsFor, stateOf, testsOf } from '../src/lib/vocab-test';
 
 const original = courseFor(null);
 const b2Words = [...new Set(original.episodes.flatMap(wordsOf))].map((id) => wordById.get(id)!);
@@ -113,6 +114,36 @@ describe('checking a sentence', () => {
           expect(s.examples).toHaveLength(3);
           for (const x of s.examples) expect(basicIssues(x), x).toEqual([]);
         }
+  });
+});
+
+describe('typing the German word', () => {
+  const grade = (id: string, typed: string) => gradeWord(typed, wordById.get(id)!, words);
+  it.each([
+    ['beruf', 'der Beruf', 'right'], ['beruf', 'Beruf', 'almost'], ['beruf', 'die Beruf', 'almost'], ['beruf', 'der beruf', 'almost'], ['beruf', 'die Stelle', 'similar'],
+    ['ueben', 'üben', 'right'], ['ueben', 'ueben', 'almost'], ['ueben', 'leben', 'wrong'], ['sich-bewerben', 'bewerben', 'almost'], ['sich-bewerben', 'sich bewerben', 'almost'],
+    ['architekt', 'die Architektin', 'almost'], ['zuverlaessig', 'zuverlässig', 'right'], ['zuverlaessig', 'zuverlasig', 'almost'], ['ein-viertel', 'das Viertel', 'right'],
+    ['weiterbildung', 'die Fortbildung', 'similar'], ['zusage', 'die Absage', 'wrong'], ['vollzeit', 'die Teilzeit', 'wrong'], ['firma', 'Haus', 'wrong'], ['firma', '', 'wrong'],
+    ['eindruck-machen', 'einen guten Eindruck machen', 'right'], ['beruf-ausueben', 'Beruf ausüben', 'almost'], ['auszubildende', 'Azubi', 'almost'],
+  ])('%s: "%s" is %s', (id, typed, result) => expect(grade(id, typed)).toBe(result));
+  it('accepts every word itself, and shows three sentences that use it', () => {
+    for (const w of b2Words) {
+      expect(gradeWord(fullForm(w).replace(/\([^)]*\)/g, '').trim(), w, words), w.id).toBe('right');
+      expect(new Set(sentencesOf(w)).size, w.id).toBe(3);
+      for (const s of sentencesOf(w)) expect(usesWord(w, s), `${w.id}: ${s}`).toBe(true);
+      for (const s of sentencesOf(w)) expect(basicIssues(s, { minWords: 3 }).filter((i) => !i.hint), s).toEqual([]);
+    }
+  });
+  it('gives the first letter as a hint', () => expect(hintOf(wordById.get('beruf')!)).toBe('der   B _ _ _ _'));
+  it('asks at least ten words, filled up with earlier ones', () => {
+    const tests = original.lessons.flatMap(testsOf);
+    tests.forEach((x, i) => {
+      const asked = questionsFor(tests, i);
+      expect(new Set(asked).size).toBe(asked.length);
+      expect(asked).toEqual(expect.arrayContaining(x.words));
+      expect(asked.length).toBeGreaterThanOrEqual(10);
+      expect(asked.length).toBeLessThanOrEqual(12);
+    });
   });
 });
 

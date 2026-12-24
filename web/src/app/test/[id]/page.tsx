@@ -34,6 +34,7 @@ export default function Page() {
     <VocabTestPlayer
       key={id}
       test={test}
+      tests={all}
       alreadyPassed={state === 'passed'}
       nextHref={following && following.lesson === test.lesson && progress.episodes[following.episode.id] ? `/test/${following.id}` : undefined}
     />

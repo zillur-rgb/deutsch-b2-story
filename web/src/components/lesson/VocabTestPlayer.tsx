@@ -4,54 +4,56 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { wordById } from '@/content/words';
 import { api } from '@/lib/api';
-import { addName, checkText } from '@/lib/check';
-import { heroName } from '@/lib/hero';
 import { ui } from '@/lib/i18n';
 import { review } from '@/lib/review';
-import type { Issue } from '@/lib/sentence';
 import { sfx } from '@/lib/sfx';
 import { stopSpeaking } from '@/lib/speech';
 import { today } from '@/lib/streak';
-import { needed, type VocabTest } from '@/lib/vocab-test';
+import { fullForm, gradeWord, hintOf, sentencesOf, type Grade } from '@/lib/vocab-answer';
+import { needed, questionsFor, type VocabTest } from '@/lib/vocab-test';
 import { useApp } from '../AppContext';
-import { CheckCredit, IssueList, Umlauts } from './check';
+import { Umlauts } from './check';
 import { PlayButton } from './kit';
 import { Confetti } from './Player';
 
-const TRIES = 2;
-const XP = 5;
+const XP = 3;
 
 interface Saved {
+  words: string[];
   marks: boolean[];
-  sentences: string[];
 }
-const keyOf = (user: string | undefined, id: string) => `vocab:${user}:${id}`;
-function load(key: string, total: number): Saved {
+const keyOf = (user: string | undefined, id: string) => `vocab2:${user}:${id}`;
+function load(key: string): Saved | null {
   try {
     const s = JSON.parse(localStorage.getItem(key) ?? 'null') as Saved | null;
-    if (s && s.marks.length < total) return s;
+    if (s && s.marks.length < s.words.length && s.words.every((id) => wordById.has(id))) return s;
   } catch {
     /* start fresh */
   }
-  return { marks: [], sentences: [] };
+  return null;
 }
 
-/** One own sentence for every word of an episode. */
-export function VocabTestPlayer({ test, alreadyPassed, nextHref }: { test: VocabTest; alreadyPassed: boolean; nextHref?: string }) {
+interface Props {
+  test: VocabTest;
+  /** All tests of the course, for words to revise. */
+  tests: VocabTest[];
+  alreadyPassed: boolean;
+  nextHref?: string;
+}
+
+/** The meaning is shown, the German word is typed. */
+export function VocabTestPlayer({ test, tests, alreadyPassed, nextHref }: Props) {
   const { lang, tr, me } = useApp();
   const key = keyOf(me?.username, test.id);
-  const total = test.words.length;
-  const [saved, setSaved] = useState<Saved>(() => load(key, total));
+  const [saved, setSaved] = useState<Saved>(() => load(key) ?? { words: questionsFor(tests, tests.indexOf(test)), marks: [] });
   const [text, setText] = useState('');
-  const [tries, setTries] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [issues, setIssues] = useState<Issue[]>([]);
-  const [offline, setOffline] = useState(false);
-  const [verdict, setVerdict] = useState<boolean | null>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
-  const i = saved.marks.length;
-  const w = wordById.get(test.words[Math.min(i, total - 1)])!;
-  const full = w.article ? `${w.article} ${w.de}` : w.de;
+  const [grade, setGrade] = useState<Grade | null>(null);
+  const [hint, setHint] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  const { words, marks } = saved;
+  const total = words.length;
+  const i = marks.length;
+  const w = wordById.get(words[Math.min(i, total - 1)])!;
 
   useEffect(() => {
     try {
@@ -63,40 +65,37 @@ export function VocabTestPlayer({ test, alreadyPassed, nextHref }: { test: Vocab
   }, [saved, key, i, total]);
   useEffect(() => stopSpeaking, []);
 
-  async function check(free = false) {
-    setBusy(true);
-    setOffline(false);
-    const { issues: found, reached } = await checkText(text.trim(), { word: w, minWords: 5, seen: saved.sentences }, [heroName()]);
-    setBusy(false);
-    const wrong = found.some((x) => !x.hint);
-    setIssues(found);
-    if (!reached && !wrong) return setOffline(true); // cannot say that it is right
-    if (!wrong) {
-      sfx.ok();
-      return setVerdict(true);
-    }
-    sfx.no();
-    const used = free ? tries : tries + 1;
-    setTries(used);
-    if (used >= TRIES) setVerdict(false);
-  }
+  if (i >= total) return <Result test={test} words={words} marks={marks} alreadyPassed={alreadyPassed} nextHref={nextHref} />;
 
+  const answered = grade !== null && grade !== 'similar';
+  const right = grade === 'right' || grade === 'almost';
+
+  function submit() {
+    if (answered || !text.trim()) return;
+    const g = gradeWord(text, w, [...wordById.values()]);
+    setGrade(g);
+    if (g === 'similar') return setHint(true); // not a mistake: try once more
+    if (g === 'wrong') sfx.no();
+    else sfx.ok();
+  }
   function next() {
     stopSpeaking();
-    setSaved({ marks: [...saved.marks, verdict === true], sentences: [...saved.sentences, text.trim()] });
+    setSaved({ words, marks: [...marks, right] });
     setText('');
-    setTries(0);
-    setIssues([]);
-    setOffline(false);
-    setVerdict(null);
+    setGrade(null);
+    setHint(false);
     window.scrollTo(0, 0);
   }
 
-  if (i >= total) return <Result test={test} marks={saved.marks} alreadyPassed={alreadyPassed} nextHref={nextHref} />;
-
-  const answered = verdict !== null;
   return (
-    <div className="lesson">
+    <form
+      className="lesson"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (answered) next();
+        else submit();
+      }}
+    >
       <div className="lesson-top">
         <Link href="/lessons" className="icon-btn" aria-label={tr(ui.exit)}>
           ✕
@@ -115,106 +114,112 @@ export function VocabTestPlayer({ test, alreadyPassed, nextHref }: { test: Vocab
       </div>
       <section className="lesson-body" key={i}>
         <div className="stack">
-          {i === 0 && !answered && tries === 0 && <p className="goal">📝 {tr(ui.vocabIntro)}</p>}
-          <p className="muted">{tr(ui.writeWith)}</p>
+          {i === 0 && grade === null && <p className="goal">📝 {tr(ui.vocabIntro)}</p>}
           <div className="vocab-card">
-            <b lang="de">{full}</b>
-            {w.plural && (
-              <small lang="de" className="muted">
-                {w.plural}
-              </small>
-            )}
-            <span>{lang === 'bn' ? w.bn : w.en}</span>
-            <PlayButton text={full} />
+            <b>{lang === 'bn' ? w.bn : w.en}</b>
+            {lang === 'bn' && <small className="muted">{w.en}</small>}
           </div>
-          <textarea
+          <p className="muted">{tr(ui.writeGerman)}</p>
+          <input
             ref={field}
+            autoFocus
             lang="de"
-            rows={3}
             value={text}
-            disabled={answered || busy}
-            spellCheck={false}
+            readOnly={answered}
             autoComplete="off"
-            placeholder={tr(ui.yourText)}
-            aria-label={tr(ui.writeWith)}
-            onChange={(e) => {
-              setText(e.target.value);
-              setIssues([]);
-              setOffline(false);
-            }}
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="done"
+            placeholder={tr(ui.germanWord)}
+            aria-label={tr(ui.writeGerman)}
+            onChange={(e) => setText(e.target.value)}
           />
           {!answered && (
             <Umlauts
-              disabled={busy}
               onPick={(ch) => {
                 setText((v) => v + ch);
                 field.current?.focus();
               }}
             />
           )}
-          {offline && (
-            <p role="status" className="error">
-              {tr(ui.serviceRetry)}
+          {grade === 'similar' && (
+            <p role="status" className="check-box">
+              💡 {tr(ui.wordSimilar)}
             </p>
           )}
-          {issues.length > 0 && (
-            <div role="status" className={`check-box ${issues.some((x) => !x.hint) ? 'no' : 'ok'}`}>
-              {!answered && issues.some((x) => !x.hint) && <p>✏️ {tr(ui.improve)}</p>}
-              <IssueList
-                issues={issues}
-                onName={
-                  verdict === true
-                    ? undefined
-                    : (name) => {
-                        // Not a mistake: give the try back and look again.
-                        addName(name);
-                        setVerdict(null);
-                        setTries((n) => Math.max(0, n - 1));
-                        void check(true);
-                      }
-                }
-              />
-            </div>
+          {!answered && hint && (
+            <p lang="de" className="center word-hint">
+              {hintOf(w)}
+            </p>
           )}
           {answered && (
-            <div className="example" lang="de">
-              <PlayButton text={w.example} /> {w.example}
-            </div>
+            <>
+              <div role="status" className={`check-box ${right ? 'ok' : 'no'}`}>
+                <p>
+                  {right ? '✅' : '❌'} {tr(grade === 'right' ? ui.wordRight : right ? ui.wordAlmost : ui.wordWrong)}
+                </p>
+                <p className="row start">
+                  <PlayButton text={fullForm(w)} />
+                  <b lang="de" className="solution">
+                    {fullForm(w)}
+                  </b>
+                </p>
+                {w.plural && (
+                  <p lang="de" className="muted">
+                    {w.plural}
+                  </p>
+                )}
+                {grade !== 'right' && text.trim() && (
+                  <p className="muted">
+                    {tr(ui.yourAnswer)} <span lang="de">{text}</span>
+                  </p>
+                )}
+              </div>
+              <div>
+                {sentencesOf(w).map((x) => (
+                  <div key={x} className="example" lang="de">
+                    <PlayButton text={x} /> {x}
+                  </div>
+                ))}
+              </div>
+            </>
           )}
-          <CheckCredit />
         </div>
       </section>
-      <footer className={`lesson-foot${verdict === true ? ' ok' : verdict === false ? ' no' : ''}`}>
-        {answered && (
-          <div className="verdict" role="status">
-            <b>{verdict ? `🎉 ${tr(ui.goodSentence)}` : `💡 ${tr(ui.practiseWord)}`}</b>
-          </div>
-        )}
+      <footer className={`lesson-foot${answered ? (right ? ' ok' : ' no') : ''}`}>
         {answered ? (
-          <button type="button" className="primary" onClick={next}>
+          <button type="submit" className="primary" autoFocus>
             {tr(ui.cont)} →
           </button>
         ) : (
           <>
-            <button type="button" className="primary" disabled={busy || !text.trim()} onClick={() => check()}>
-              {tr(busy ? ui.checking : ui.check)}
+            <button type="submit" className="primary" disabled={!text.trim()}>
+              {tr(ui.submit)}
             </button>
-            <button type="button" className="link" disabled={busy} onClick={() => setVerdict(false)}>
-              {tr(ui.dontKnow)}
-            </button>
+            <div className="row foot-links">
+              {!hint && (
+                <button type="button" className="link" onClick={() => setHint(true)}>
+                  💡 {tr(ui.hint)}
+                </button>
+              )}
+              <button type="button" className="link" onClick={() => setGrade('wrong')}>
+                {tr(ui.dontKnow)}
+              </button>
+            </div>
           </>
         )}
       </footer>
-    </div>
+    </form>
   );
 }
 
-function Result({ test, marks, alreadyPassed, nextHref }: { test: VocabTest; marks: boolean[]; alreadyPassed: boolean; nextHref?: string }) {
+function Result({ test, words, marks, alreadyPassed, nextHref }: { test: VocabTest; words: string[]; marks: boolean[]; alreadyPassed: boolean; nextHref?: string }) {
   const { lang, tr } = useApp();
-  const total = test.words.length;
+  const total = words.length;
   const score = marks.filter(Boolean).length;
   const passed = score >= needed(total);
-  const missed = test.words.filter((_, i) => !marks[i]).map((id) => wordById.get(id)!);
+  const missed = words.filter((_, i) => !marks[i]).map((id) => wordById.get(id)!);
   const [failed, setFailed] = useState(false);
 
   const store = useCallback(async () => {
@@ -224,12 +229,12 @@ function Result({ test, marks, alreadyPassed, nextHref }: { test: VocabTest; mar
       if (!alreadyPassed || passed)
         await api('/progress/episodes', 'PUT', { episodeId: test.id, score, total, xp: score * XP, day: today() });
       await api('/progress/words', 'PUT', {
-        words: Object.fromEntries(test.words.map((id, i) => [id, review(marks[i] ? { box: 1, due: '' } : undefined, marks[i])])),
+        words: Object.fromEntries(words.map((id, i) => [id, review(marks[i] ? { box: 1, due: '' } : undefined, marks[i])])),
       });
     } catch {
       setFailed(true);
     }
-  }, [alreadyPassed, passed, test, score, total, marks]);
+  }, [alreadyPassed, passed, test, words, score, total, marks]);
   const sent = useRef(false);
   useEffect(() => {
     if (sent.current) return;
@@ -269,7 +274,7 @@ function Result({ test, marks, alreadyPassed, nextHref }: { test: VocabTest; mar
           <p>{tr(ui.practiseThese)}</p>
           {missed.map((w) => (
             <div key={w.id} className="example">
-              <b lang="de">{w.article ? `${w.article} ${w.de}` : w.de}</b> – {lang === 'bn' ? w.bn : w.en}
+              <b lang="de">{fullForm(w)}</b> – {lang === 'bn' ? w.bn : w.en}
               <p lang="de">
                 <PlayButton text={w.example} /> {w.example}
               </p>
